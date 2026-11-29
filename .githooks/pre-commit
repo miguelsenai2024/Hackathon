@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ativado com: git config core.hooksPath .githooks   (cada pessoa roda uma vez depois do clone)
+exec node scripts/verificar-segredos.mjs

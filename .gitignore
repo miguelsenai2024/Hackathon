@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.pgdata/
+*.log
+.DS_Store
+.next/
+dist/
+coverage/
+# Foundry / Hardhat
+contracts/out/
+contracts/cache/
+contracts/artifacts/
+contracts/broadcast/
