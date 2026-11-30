@@ -145,6 +145,27 @@ export type LinhaDoTempo = {
   eventos: ({ evento: string; ms_desde_o_inicio: number } & Record<string, unknown>)[];
 };
 
+export type Transparencia = {
+  em: string;
+  rede: string;
+  contrato: string | null;
+  valor_cota_centavos: number;
+  registro: {
+    cotas_emitidas: number;
+    cotas_resgatadas: number;
+    cotas_em_circulacao: number;
+    cotas_em_resgate: number;
+    investidores: number;
+  };
+  custodia: {
+    saldo_centavos: number;
+    entradas_centavos: number;
+    saidas_centavos: number;
+    resgates_a_pagar_centavos: number;
+    aviso: string;
+  };
+};
+
 export type Cenario = "normal" | "duplicado" | "rajada" | "assinatura_falsa" | "replay" | "valor_errado" | "vencida";
 
 // ---------------------------------------------------------------- rotas
@@ -162,6 +183,7 @@ export const api = {
     chamar<{ mensagem: string }>("POST", "/passkeys", { desafio_id, resposta }),
 
   carteira: () => chamar<Carteira>("GET", "/carteira"),
+  transparencia: () => chamar<Transparencia>("GET", "/transparencia"),
 
   criarCobranca: (valor_centavos: number) => chamar<Cobranca>("POST", "/cobrancas", { valor_centavos }),
   cobranca: (txid: string) => chamar<Cobranca>("GET", `/cobrancas/${encodeURIComponent(txid)}`),

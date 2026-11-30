@@ -6,7 +6,7 @@ import { Aviso } from "../componentes/Aviso";
 
 /**
  * Entrar com e-mail (código de 6 dígitos) ou passkey.
- * O cronômetro da jornada começa no primeiro toque: "Continuar" ou "Entrar com Face ID".
+ * O cronômetro da jornada começa no primeiro toque: "Continuar" ou "Entrar com biometria".
  * Na primeira entrada a conta (e a carteira, por baixo) é criada sem a pessoa perceber.
  */
 export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
@@ -29,7 +29,7 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
       // (o navegador não diz qual dos dois, de propósito, por privacidade)
       if ((e as Error).name === "NotAllowedError")
         setErro(
-          "Não encontramos Face ID ou digital cadastrados neste aparelho. Na primeira vez, entre com o e-mail; depois é só ativar na sua conta.",
+          "Não encontramos biometria cadastrada para este site neste aparelho. Na primeira vez, entre com o e-mail; depois é só ativar na sua conta.",
         );
       else setErro(e instanceof ErroApi ? e.message : "Não deu certo. Tente de novo.");
     } finally {
@@ -138,12 +138,12 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
           <>
             <div className="ou">ou</div>
             <button type="button" className="botao secundario" onClick={entrarComPasskey} disabled={ocupado}>
-              Entrar com Face ID ou digital
+              Entrar com biometria
             </button>
           </>
         )}
         <p className="suave pequeno centro">
-          {passkey && "Face ID ou digital funcionam depois do primeiro acesso com e-mail. "}O cronômetro começa quando
+          {passkey && "A biometria (digital ou rosto) funciona depois do primeiro acesso com e-mail. "}O cronômetro começa quando
           você toca em Continuar.
         </p>
       </section>

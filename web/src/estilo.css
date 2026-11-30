@@ -781,3 +781,134 @@ label {
     transition: none !important;
   }
 }
+
+/* ------------------------------------------------ verificação, lastro e comprovante */
+.veredito {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 14px;
+}
+.veredito > span {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+}
+.veredito div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+}
+.veredito strong {
+  font-size: 1.1rem;
+}
+.veredito.ok {
+  background: var(--menta-clara);
+  color: var(--verde);
+}
+.veredito.ok > span {
+  background: var(--ok);
+}
+.veredito.falha {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+.veredito.falha > span {
+  background: var(--erro);
+}
+
+.conta-lastro {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.conta-lastro > div:not(.operador) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: var(--fundo);
+  font-variant-numeric: tabular-nums;
+}
+.conta-lastro span {
+  font-size: 0.72rem;
+  color: var(--suave);
+}
+.conta-lastro strong {
+  font-size: 1.05rem;
+  color: var(--verde);
+  overflow-wrap: anywhere;
+}
+.conta-lastro em {
+  font-size: 0.65rem;
+  font-style: normal;
+  color: var(--ok);
+}
+.operador {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--suave);
+}
+.texto-erro {
+  color: var(--erro);
+  font-weight: 700;
+}
+
+.comprovante {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed #b9dcc9;
+  background: #fbfdfc;
+}
+.comprovante img {
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.comprovante-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.comprovante-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+a.botao {
+  text-decoration: none;
+  text-align: center;
+  display: inline-block;
+}
+.botao.whatsapp {
+  background: #1f8f4e;
+  color: #fff;
+}
+.rodape .link {
+  padding: 0;
+  font-size: inherit;
+  color: var(--suave);
+}
+@media (max-width: 360px) {
+  .comprovante {
+    flex-direction: column;
+    text-align: center;
+  }
+  .comprovante-acoes {
+    justify-content: center;
+  }
+}

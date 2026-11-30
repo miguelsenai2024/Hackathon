@@ -99,7 +99,7 @@ export async function cadastrarPasskey(ctx: Ctx, u: Usuario, desafioId: unknown,
       credential.transports?.join(",") ?? null,
     ],
   );
-  return { ok: true, mensagem: "Pronto! Da próxima vez você entra só com o rosto ou a digital." };
+  return { ok: true, mensagem: "Pronto! Da próxima vez você entra só com a biometria do aparelho." };
 }
 
 // ------------------------------------------------------------------ login (sem e-mail)

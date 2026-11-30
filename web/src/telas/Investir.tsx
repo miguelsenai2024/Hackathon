@@ -7,6 +7,7 @@ import { Aviso } from "../componentes/Aviso";
 import { Detalhes, Linha } from "../componentes/Detalhes";
 import { Etapas } from "../componentes/Etapas";
 import { QrPix } from "../componentes/QrPix";
+import { Comprovante } from "../componentes/Comprovante";
 import type { Ir } from "../App";
 
 const VALOR_COTA = 1000;
@@ -197,6 +198,16 @@ function ReciboInvestimento({ cob, ir }: { cob: Cobranca; ir: Ir }) {
         <Linha rotulo="Quantidade">{cotasTxt(r.cotas)}</Linha>
         <Linha rotulo="Situação">Confirmado</Linha>
       </div>
+
+      {r.tx_hash && r.rede === "base-sepolia" && (
+        <Comprovante
+          txid={r.id_pagamento}
+          txHash={r.tx_hash}
+          cotas={r.cotas}
+          valorCentavos={r.valor_centavos}
+          tempoMs={cob.duracao_ms}
+        />
+      )}
 
       <Detalhes>
         <Linha rotulo="Rede de teste">{r.rede}</Linha>

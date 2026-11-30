@@ -16,6 +16,7 @@ import { confirmarResgate, consultarResgate, minhaCarteira, previaResgate } from
 import { LIMITES, Limitador, limitar } from "./limites.ts";
 import { criarGuardaGas, saude } from "./saude.ts";
 import { extratoCustodia } from "./verificador.ts";
+import { transparencia } from "./transparencia.ts";
 
 type ReqAuth = Request & { usuario?: { id: string; email: string; carteira: string } };
 
@@ -54,6 +55,11 @@ export function criarApp(ctx: Ctx, urlInterna: () => string, limitador = new Lim
   app.use(express.json({ limit: "16kb" }));
   // limite geral por IP (o webhook do banco, acima, fica de fora)
   app.use(lim("geral"));
+
+  // pública: só totais (sem e-mail nem carteira). O site confronta com o total lido direto da rede.
+  app.get("/transparencia", async (_req, res) => {
+    res.json(await transparencia(ctx));
+  });
 
   app.get("/saude", async (_req, res) => {
     const s = await saude(ctx);

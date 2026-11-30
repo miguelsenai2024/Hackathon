@@ -104,6 +104,9 @@ export function Inicio({ ir }: { ir: Ir }) {
       <button type="button" className="link centro bloco" onClick={() => ir("bastidores")}>
         Bastidores: testes de segurança ao vivo →
       </button>
+      <button type="button" className="link centro bloco" onClick={() => ir("lastro")}>
+        Transparência: cada cota tem dinheiro por trás? →
+      </button>
     </>
   );
 }
@@ -149,10 +152,10 @@ function CadastrarPasskey() {
       ) : (
         <>
           <h2>Entre mais rápido da próxima vez</h2>
-          <p className="suave">Use o rosto ou a digital do seu celular. Nada de senha ou código.</p>
+          <p className="suave">Use a digital ou o rosto, como no app do seu banco. Nada de senha ou código.</p>
           {erro && <Aviso tipo="erro">{erro}</Aviso>}
           <button className="botao" onClick={cadastrar}>
-            Ativar Face ID ou digital
+            Ativar biometria
           </button>
         </>
       )}
