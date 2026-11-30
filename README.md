@@ -8,6 +8,7 @@ Uma pessoa entra só com o e-mail, paga com Pix (simulado) e recebe **cotas toke
 
 | Pasta | O quê |
 |---|---|
+| [`web/`](web) | Site (Vite + React + TypeScript): login, Pix com QR de demonstração, cronômetro da jornada, recibo, resgate e a tela **Bastidores** com os testes de segurança ao vivo |
 | [`api/`](api) | API em Node + TypeScript: login (código por e-mail e passkey), Pix com webhook idempotente, worker de emissão, resgate, custódia simulada e verificador |
 | [`contracts/`](contracts) | Contrato `CotaFundo.sol` (ERC-20 OpenZeppelin) com Hardhat |
 | [`scripts/`](scripts) | Verificador que impede commitar chave privada ou `.env` |
@@ -33,6 +34,14 @@ npm run setup
 npm run dev
 ```
 
+Em outro terminal, o site (abre em http://localhost:3000):
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
 ```powershell
 cd api
 npm test
@@ -48,7 +57,7 @@ npm test
 
 ## Tecnologias
 
-Node.js 22 · TypeScript · Express 5 · PostgreSQL / PGlite · ethers v6 · SimpleWebAuthn · Solidity 0.8.28 · OpenZeppelin 5 · Hardhat · Base Sepolia
+React 19 · Vite · Node.js 22 · TypeScript · Express 5 · PostgreSQL / PGlite · ethers v6 · SimpleWebAuthn · Solidity 0.8.28 · OpenZeppelin 5 · Hardhat · Base Sepolia
 
 ## Licença
 
