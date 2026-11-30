@@ -27,8 +27,14 @@ export function criarApp(ctx: Ctx, urlInterna: () => string, limitador = new Lim
   const lim = (nome: keyof typeof LIMITES) => limitar(limitador, ctx.config, nome, LIMITES[nome]);
   const temGas = criarGuardaGas(ctx);
 
+  // CORS_ORIGIN aceita várias origens separadas por vírgula (ex.: site local + site publicado).
+  // O navegador só aceita UMA origem na resposta, então devolvemos a que pediu, se estiver na lista.
+  const origens = ctx.config.corsOrigem.split(",").map((s) => s.trim()).filter(Boolean);
   app.use((req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", ctx.config.corsOrigem);
+    const pedida = req.header("origin");
+    const permitida = origens.includes("*") ? "*" : pedida && origens.includes(pedida) ? pedida : origens[0];
+    if (permitida) res.setHeader("Access-Control-Allow-Origin", permitida);
+    if (origens.length > 1) res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     if (req.method === "OPTIONS") return void res.sendStatus(204);

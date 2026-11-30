@@ -23,8 +23,14 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
     try {
       await fn();
     } catch (e) {
-      // a pessoa fechou o Face ID: não é erro dela
-      if ((e as Error).name === "NotAllowedError") setErro("Entrada cancelada. Tente de novo quando quiser.");
+      // não entrou: a jornada não começou de verdade, então o cronômetro volta a zero
+      jornada.zerar();
+      // NotAllowedError: a pessoa fechou a janela OU o aparelho não tem passkey deste site
+      // (o navegador não diz qual dos dois, de propósito, por privacidade)
+      if ((e as Error).name === "NotAllowedError")
+        setErro(
+          "Não encontramos Face ID ou digital cadastrados neste aparelho. Na primeira vez, entre com o e-mail; depois é só ativar na sua conta.",
+        );
       else setErro(e instanceof ErroApi ? e.message : "Não deu certo. Tente de novo.");
     } finally {
       setOcupado(false);
@@ -136,7 +142,10 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
             </button>
           </>
         )}
-        <p className="suave pequeno centro">O cronômetro começa quando você toca em Continuar.</p>
+        <p className="suave pequeno centro">
+          {passkey && "Face ID ou digital funcionam depois do primeiro acesso com e-mail. "}O cronômetro começa quando
+          você toca em Continuar.
+        </p>
       </section>
     </>
   );
