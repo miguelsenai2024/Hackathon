@@ -104,7 +104,7 @@ export function Lastro({ voltar }: { voltar: () => void }) {
             </div>
           </div>
 
-          <div className="ok-card" style={{ marginTop: 0, background: "#fff" }}>
+          <div className="ok-card" style={{ marginTop: 0 }}>
             <div className="linha">
               <span>Dinheiro na custódia</span>
               <span>{brl(t.custodia.saldo_centavos)}</span>

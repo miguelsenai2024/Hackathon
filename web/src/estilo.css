@@ -3451,6 +3451,7 @@ body {
   border-radius: 12px;
   background: #fff;
   border: 1px solid var(--field-line);
+  color: var(--text);
   font-size: 12.5px;
   line-height: 1.4;
 }
@@ -3482,22 +3483,41 @@ body {
 
 /* Small screens: drop the frame, go full-bleed */
 @media (max-width: 440px) {
+  /* No celular de verdade a tela é o próprio aparelho: altura da área visível
+     (dvh acompanha a barra do navegador) e nada de rolar a página inteira. */
+  html,
+  body,
+  #raiz {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
   body {
+    display: block;
     padding: 0;
     background: #050505;
   }
   .phone {
-    width: 100vw;
-    height: 100svh;
+    width: 100%;
+    height: 100dvh;
     border-radius: 0;
     padding: 0;
     box-shadow: none;
     background: none;
   }
+  /* O aparelho já tem relógio, bateria e barra de gestos próprios. */
   .phone::before,
   .phone::after,
-  .island {
+  .status,
+  .home-indicator,
+  .island:not(.ativa) {
     display: none;
+  }
+  /* O cronômetro da jornada continua visível, como uma pílula no topo. */
+  .island.ativa {
+    top: max(8px, env(safe-area-inset-top));
+    /* sem a barra de status falsa não há relógio/ícones para medir o espaço */
+    width: 172px !important;
   }
   .screen {
     border-radius: 0;

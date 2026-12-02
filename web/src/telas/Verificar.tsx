@@ -85,7 +85,7 @@ export function Verificar({ txid, txHash, aoSair }: { txid: string; txHash: stri
                 ))}
               </ul>
 
-              <div className="ok-card" style={{ background: "#fff" }}>
+              <div className="ok-card">
                 <Linha rotulo="Pix (id)">{encurtar(txid, 10, 6)}</Linha>
                 {c.bloco !== null && <Linha rotulo="Bloco">{c.bloco.toLocaleString("pt-BR")}</Linha>}
                 {c.para && (
