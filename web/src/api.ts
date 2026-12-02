@@ -34,6 +34,14 @@ export function definirToken(t: string | null) {
 
 export const temSessao = () => token !== null;
 
+/**
+ * Acorda a API e o banco (plano gratuito dorme quando ninguém usa) enquanto a pessoa lê a tela inicial.
+ * Sem isso, quem pagava o "despertar" era o clique de login.
+ */
+export function aquecer() {
+  fetch(BASE + "/ping").catch(() => {});
+}
+
 async function chamar<T>(metodo: "GET" | "POST", caminho: string, corpo?: unknown): Promise<T> {
   let r: Response;
   try {

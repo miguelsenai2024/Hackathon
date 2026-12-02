@@ -38,6 +38,8 @@ export function criarApp(ctx: Ctx, urlInterna: () => string, limitador = new Lim
     if (origens.length > 1) res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    // o navegador guarda a liberação por 10 min e não repete o OPTIONS antes de cada POST
+    res.setHeader("Access-Control-Max-Age", "600");
     if (req.method === "OPTIONS") return void res.sendStatus(204);
     next();
   });
@@ -59,6 +61,13 @@ export function criarApp(ctx: Ctx, urlInterna: () => string, limitador = new Lim
   // pública: só totais (sem e-mail nem carteira). O site confronta com o total lido direto da rede.
   app.get("/transparencia", async (_req, res) => {
     res.json(await transparencia(ctx));
+  });
+
+  // aquecimento: o site chama ao abrir, enquanto a pessoa lê a tela inicial.
+  // Acorda o servidor e o banco (que dormem no plano gratuito) antes do login.
+  app.get("/ping", async (_req, res) => {
+    await ctx.db.query("SELECT 1");
+    res.json({ ok: true });
   });
 
   app.get("/saude", async (_req, res) => {

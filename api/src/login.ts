@@ -1,5 +1,5 @@
-import { createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { type Ctx, ErroNegocio, abrirSessao, usuarioPorEmail } from "./pagamentos.ts";
+import { createHmac, randomInt, randomUUID } from "node:crypto";
+import { type Ctx, ErroNegocio, entrarComEmail } from "./pagamentos.ts";
 
 const VALIDADE_CODIGO_S = 300;
 const MAX_TENTATIVAS = 5;
@@ -54,43 +54,39 @@ export async function pedirCodigo(ctx: Ctx, emailBruto: unknown) {
   };
 }
 
-/** Passo 2: confere o código. Uso único, expira em 5 min, no máximo 5 tentativas. */
+/**
+ * Passo 2: confere o código. Uso único, expira em 5 min, no máximo 5 tentativas.
+ * O banco fica longe da API (outra região), então cada ida e volta custa caro:
+ * a conferência é UM comando atômico (o UPDATE trava a linha) e conta + sessão são outro.
+ */
 export async function verificarCodigo(ctx: Ctx, desafioIdBruto: unknown, codigoBruto: unknown) {
   const desafioId = String(desafioIdBruto ?? "");
   const codigo = String(codigoBruto ?? "").replace(/\D/g, "");
   const invalido = () => new ErroNegocio(400, "CODIGO_INVALIDO", "Código inválido ou expirado. Peça um novo código.");
   if (!/^[0-9a-f-]{36}$/i.test(desafioId) || codigo.length !== 6) throw invalido();
 
-  const resultado = await ctx.db.tx(async (t) => {
-    const d = (
-      await t.query<{ email: string; codigo_hash: string; expira_em: Date; tentativas: number; usado_em: Date | null }>(
-        "SELECT email, codigo_hash, expira_em, tentativas, usado_em FROM desafios_login WHERE id = $1 FOR UPDATE",
-        [desafioId],
-      )
-    ).rows[0];
-    if (!d || d.usado_em || new Date(d.expira_em).getTime() < agora(ctx) || d.tentativas >= MAX_TENTATIVAS) {
-      return { ok: false as const, restantes: 0 };
-    }
-    const certo = Buffer.from(hashCodigo(ctx, desafioId, codigo), "hex");
-    const ok = timingSafeEqual(certo, Buffer.from(d.codigo_hash, "hex"));
-    await t.query(
-      `UPDATE desafios_login SET tentativas = tentativas + 1, usado_em = CASE WHEN $2 THEN now() ELSE usado_em END
-       WHERE id = $1`,
-      [desafioId, ok],
-    );
-    return ok ? { ok: true as const, email: d.email } : { ok: false as const, restantes: MAX_TENTATIVAS - d.tentativas - 1 };
-  });
+  // O hash é um HMAC com a chave do servidor: quem tenta não consegue calcular hashes candidatos,
+  // então comparar no banco não vaza nada útil por tempo de resposta.
+  const d = (
+    await ctx.db.query<{ email: string; ok: boolean; tentativas: number }>(
+      `UPDATE desafios_login
+          SET tentativas = tentativas + 1,
+              usado_em = CASE WHEN codigo_hash = $2 THEN now() ELSE usado_em END
+        WHERE id = $1 AND usado_em IS NULL AND expira_em >= $3 AND tentativas < $4
+    RETURNING email, (codigo_hash = $2) AS ok, tentativas`,
+      [desafioId, hashCodigo(ctx, desafioId, codigo), new Date(agora(ctx)), MAX_TENTATIVAS],
+    )
+  ).rows[0];
 
-  if (!resultado.ok) {
-    if (resultado.restantes > 0) {
-      throw new ErroNegocio(
-        400,
-        "CODIGO_INCORRETO",
-        `Código incorreto. ${resultado.restantes === 1 ? "Resta 1 tentativa" : `Restam ${resultado.restantes} tentativas`}.`,
-      );
-    }
-    throw invalido();
+  if (!d) throw invalido();
+  if (!d.ok) {
+    const restantes = MAX_TENTATIVAS - d.tentativas;
+    if (restantes <= 0) throw invalido();
+    throw new ErroNegocio(
+      400,
+      "CODIGO_INCORRETO",
+      `Código incorreto. ${restantes === 1 ? "Resta 1 tentativa" : `Restam ${restantes} tentativas`}.`,
+    );
   }
-  const u = await usuarioPorEmail(ctx, resultado.email);
-  return { token: await abrirSessao(ctx, u.id), novo: u.novo };
+  return entrarComEmail(ctx, d.email);
 }

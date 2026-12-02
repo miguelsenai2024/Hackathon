@@ -46,6 +46,9 @@ function CheckIcon({ size = 24, strokeWidth = 3.4 }: { size?: number; strokeWidt
 /* =====================================================================
    Panel 1: Onboarding
    ===================================================================== */
+/** Conferências do modo demo já disparadas, por desafio. */
+const pedidosDemo = new Map<string, ReturnType<typeof api.verificarCodigo>>();
+
 export function PainelOnboarding({
   ativo,
   aoComecar,
@@ -261,16 +264,24 @@ export function PainelOtp({
     if (desafio.demo && /^\d{6}$/.test(desafio.demo)) {
       // Modo demonstração: preenche os 6 dígitos reais um a um e verifica no backend
       const demo = desafio.demo;
+      // a conferência no servidor começa JÁ, em paralelo com a digitação animada
+      // um pedido por desafio (o código é de uso único; o StrictMode roda este efeito duas vezes em dev)
+      let pedido = pedidosDemo.get(desafio.id);
+      if (!pedido) {
+        pedido = api.verificarCodigo(desafio.id, demo);
+        pedido.catch(() => {}); // o erro é tratado em verificarReal
+        pedidosDemo.set(desafio.id, pedido);
+      }
       agendar(() => {
         for (let k = 0; k < 6; k++) {
           agendar(() => {
             setCodigo(demo.slice(0, k + 1));
-          }, k * 115);
+          }, k * 55);
         }
         agendar(() => {
-          void verificarReal(desafio.id, demo, runId);
-        }, 6 * 115 + 180);
-      }, 450);
+          void verificarReal(desafio.id, demo, runId, pedido);
+        }, 6 * 55 + 60);
+      }, 150);
     } else {
       agendar(() => inputRef.current?.focus(), 350);
     }
@@ -288,32 +299,37 @@ export function PainelOtp({
     return () => clearInterval(t);
   }, [ativo, reenviarSeg]);
 
-  const verificarReal = async (desafioId: string, cod: string, runId = runIdRef.current) => {
+  const verificarReal = async (
+    desafioId: string,
+    cod: string,
+    runId = runIdRef.current,
+    pedido?: ReturnType<typeof api.verificarCodigo>,
+  ) => {
     if (cod.length !== 6) return;
     setErro("");
     setFase("scatter");
     const inicioAnim = Date.now();
 
     try {
-      const r = await api.verificarCodigo(desafioId, cod);
+      const r = await (pedido ?? api.verificarCodigo(desafioId, cod));
       if (runIdRef.current !== runId) return;
       definirToken(r.token);
 
       // garante tempo mínimo para o scatter ficar visível antes de virar verde
       const decorrido = Date.now() - inicioAnim;
-      if (decorrido < 520) await new Promise((res) => setTimeout(res, 520 - decorrido));
+      if (decorrido < 300) await new Promise((res) => setTimeout(res, 300 - decorrido));
       if (runIdRef.current !== runId) return;
 
       setFase("ok");
-      await new Promise((res) => setTimeout(res, 520));
+      await new Promise((res) => setTimeout(res, 320));
       if (runIdRef.current !== runId) return;
 
       setFase("collapse");
-      await new Promise((res) => setTimeout(res, 260));
+      await new Promise((res) => setTimeout(res, 240));
       if (runIdRef.current !== runId) return;
 
       setFase("merged");
-      await new Promise((res) => setTimeout(res, 720));
+      await new Promise((res) => setTimeout(res, 420));
       if (runIdRef.current !== runId) return;
 
       aoVerificar();

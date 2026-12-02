@@ -47,6 +47,33 @@ export async function usuarioPorEmail(ctx: Ctx, email: string) {
   return { id: usuario.id, novo: ins.rowCount === 1 };
 }
 
+/**
+ * Login por e-mail numa única ida ao banco: acha a conta (ou cria, com carteira nova) e já abre a sessão.
+ * Dentro do mesmo comando o SELECT não enxerga a linha que o INSERT acabou de criar,
+ * então exatamente um dos dois ramos do UNION devolve a conta.
+ */
+export async function entrarComEmail(ctx: Ctx, email: string) {
+  const c = novaCarteira(ctx.config.walletKeyHex);
+  const token = randomBytes(32).toString("hex");
+  const r = await ctx.db.query<{ id: string; novo: boolean }>(
+    `WITH criada AS (
+       INSERT INTO usuarios (email, carteira, chave_cifrada) VALUES ($1, $2, $3)
+       ON CONFLICT (email) DO NOTHING RETURNING id
+     ), conta AS (
+       SELECT id, true AS novo FROM criada
+       UNION ALL
+       SELECT id, false AS novo FROM usuarios WHERE email = $1
+     ), sessao AS (
+       INSERT INTO sessoes (token_hash, usuario_id, expira_em)
+       SELECT $4, id, now() + interval '12 hours' FROM conta
+     )
+     SELECT id, novo FROM conta`,
+    [email, c.endereco, c.chaveCifrada, sha256(token)],
+  );
+  if (r.rows.length !== 1) throw new Error("login: conta não encontrada nem criada");
+  return { token, novo: r.rows[0].novo };
+}
+
 /** Abre uma sessão de 12 h. Só o hash do token fica no banco. */
 export async function abrirSessao(ctx: Ctx, usuarioId: string) {
   const token = randomBytes(32).toString("hex");

@@ -35,7 +35,8 @@ export function verificarWebhook(
 // ---------- Carteira do usuário (custódia no servidor, Fatia 1) ----------
 
 export function novaCarteira(chaveHex: string): { endereco: string; chaveCifrada: string } {
-  const w = Wallet.createRandom();
+  // chave aleatória direto (32 bytes do CSPRNG): createRandom() derivaria um mnemônico, que é lento e não usamos
+  const w = new Wallet("0x" + randomBytes(32).toString("hex"));
   return { endereco: w.address, chaveCifrada: cifrar(w.privateKey, chaveHex) };
 }
 

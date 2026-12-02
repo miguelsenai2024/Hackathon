@@ -35,33 +35,37 @@ const hora = (ms: number) =>
 
 /** Cotas que a pessoa pode resgatar agora: o que a rede diz, menos resgates ainda em andamento. */
 async function disponivel(ctx: Ctx, u: Usuario) {
-  const naRede = await ctx.rede.saldo(u.carteira);
-  const emAndamento = (
-    await ctx.db.query<{ n: number }>(
+  const [naRede, andamento] = await Promise.all([
+    ctx.rede.saldo(u.carteira),
+    ctx.db.query<{ n: number }>(
       "SELECT COALESCE(sum(cotas), 0)::int AS n FROM resgates WHERE usuario_id = $1 AND estado = 'ENVIADO'",
       [u.id],
-    )
-  ).rows[0].n;
+    ),
+  ]);
+  const emAndamento = andamento.rows[0].n;
   return { naRede, disponivel: Math.max(0, naRede - emAndamento) };
 }
 
 export async function minhaCarteira(ctx: Ctx, u: Usuario) {
-  const { naRede, disponivel: livre } = await disponivel(ctx, u);
-  const investimentos = await ctx.db.query(
-    `SELECT txid AS id, 'INVESTIMENTO' AS tipo, cotas, valor_centavos, estado, iniciado_em AS quando, tx_hash
-     FROM cobrancas WHERE usuario_id = $1 ORDER BY iniciado_em DESC LIMIT 20`,
-    [u.id],
-  );
-  const resgates = await ctx.db.query(
-    `SELECT id, 'RESGATE' AS tipo, cotas, valor_centavos, estado, criado_em AS quando, tx_hash
-     FROM resgates WHERE usuario_id = $1 ORDER BY criado_em DESC LIMIT 20`,
-    [u.id],
-  );
+  // tudo em paralelo: rede e banco ficam longe da API, em série isso somava segundos
+  const [{ naRede, disponivel: livre }, investimentos, resgates, cota, uso] = await Promise.all([
+    disponivel(ctx, u),
+    ctx.db.query(
+      `SELECT txid AS id, 'INVESTIMENTO' AS tipo, cotas, valor_centavos, estado, iniciado_em AS quando, tx_hash
+       FROM cobrancas WHERE usuario_id = $1 ORDER BY iniciado_em DESC LIMIT 20`,
+      [u.id],
+    ),
+    ctx.db.query(
+      `SELECT id, 'RESGATE' AS tipo, cotas, valor_centavos, estado, criado_em AS quando, tx_hash
+       FROM resgates WHERE usuario_id = $1 ORDER BY criado_em DESC LIMIT 20`,
+      [u.id],
+    ),
+    valorCotaVigente(ctx.db, new Date(agora(ctx)), ctx.config.valorCotaCentavos),
+    usoDiario(ctx.db, u.id, agora(ctx)),
+  ]);
   const historico = [...investimentos.rows, ...resgates.rows].sort(
     (a: any, b: any) => new Date(b.quando).getTime() - new Date(a.quando).getTime(),
   );
-  const cota = await valorCotaVigente(ctx.db, new Date(agora(ctx)), ctx.config.valorCotaCentavos);
-  const uso = await usoDiario(ctx.db, u.id, agora(ctx));
   const limInv = ctx.config.limiteDiarioInvestimentoCentavos;
   const limRes = ctx.config.limiteDiarioResgateCentavos;
   return {
