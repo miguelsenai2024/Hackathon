@@ -2,12 +2,7 @@ import { useState } from "react";
 import { api, type Cenario, type Cobranca, ErroApi, type LinhaDoTempo } from "../api";
 import { segundos } from "../formato";
 import { Aviso } from "../componentes/Aviso";
-import type { Ir } from "../App";
 
-/**
- * Bastidores: cada botão cria um Pix novo de R$ 10 e manda o "banco" (simulador) se comportar mal.
- * O resultado vem da própria API: estado final do Pix + linha do tempo (avisos recebidos × emissões).
- */
 type Caso = {
   cenario: Cenario;
   titulo: string;
@@ -93,7 +88,6 @@ async function rodarCaso(caso: Caso): Promise<Resultado> {
   const t0 = Date.now();
   const cob = await api.criarCobranca(1000);
   const pag = await api.pagarDemo(cob.txid, caso.cenario);
-  // agrupa respostas iguais: "ACEITO ×1, IGNORADO_EMISSAO_ENVIADA ×9"
   const contagem = new Map<string, number>();
   for (const r of pag.respostas) {
     const k = r.resultado ?? `HTTP ${r.http}`;
@@ -102,7 +96,6 @@ async function rodarCaso(caso: Caso): Promise<Resultado> {
   const respostas = [...contagem].map(([k, n]) => (n > 1 ? `${k} ×${n}` : k));
   const enviados = pag.respostas.length;
 
-  // espera o estado assentar: até a cota confirmar (casos com emissão) ou ~2 s (casos recusados)
   let atual = cob;
   const limite = Date.now() + (caso.emissoes ? 45_000 : 2_500);
   while (Date.now() < limite) {
@@ -115,7 +108,7 @@ async function rodarCaso(caso: Caso): Promise<Resultado> {
   return { rodando: false, respostas, enviados, cob: atual, linha, ms: Date.now() - t0, passou };
 }
 
-export function Bastidores({ ir }: { ir: Ir }) {
+export function Bastidores({ voltar }: { voltar: () => void }) {
   const [res, setRes] = useState<Record<string, Resultado>>({});
   const [todos, setTodos] = useState(false);
 
@@ -140,86 +133,99 @@ export function Bastidores({ ir }: { ir: Ir }) {
   const aprovados = feitos.filter((c) => res[c.cenario]?.passou);
 
   return (
-    <>
-      <section className="cartao">
-        <p className="sobretitulo">Bastidores</p>
-        <h1>E se o banco se comportar mal?</h1>
-        <p className="suave">
-          Cada teste cria um Pix de R$ 10 e simula um problema. Uma regra vale para todos:{" "}
-          <strong>nenhuma falha vira sucesso silencioso</strong>, e o mesmo pagamento nunca gera cotas duas vezes.
-        </p>
-        <button className="botao" onClick={rodarTodos} disabled={todos}>
-          {todos ? "Rodando os testes…" : "Rodar todos os testes"}
+    <section className="subpage" aria-label="Bastidores">
+      <header className="subpage-top">
+        <button className="round-btn" type="button" aria-label="Voltar" onClick={voltar}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
-        {feitos.length > 0 && (
-          <Aviso tipo={aprovados.length === feitos.length ? "ok" : "erro"}>
-            {aprovados.length} de {feitos.length} testes com o resultado esperado.
-          </Aviso>
-        )}
-      </section>
+        <h1>Bastidores</h1>
+      </header>
 
-      {CASOS.map((caso) => {
-        const r = res[caso.cenario];
-        return (
-          <section key={caso.cenario} className={`cartao caso ${r?.passou === true ? "passou" : r?.passou === false ? "falhou" : ""}`}>
-            <div className="caso-cabeca">
-              <div>
-                <h2>{caso.titulo}</h2>
-                <p className="suave pequeno">{caso.oQueFaz}</p>
+      <div className="subpage-sheet">
+        <div className="sp-card">
+          <p className="sp-kicker">Testes de segurança ao vivo</p>
+          <h2>E se o banco se comportar mal?</h2>
+          <p>
+            Cada teste cria um Pix de R$ 10 e simula um problema. Uma regra vale para todos:{" "}
+            <strong>nenhuma falha vira sucesso silencioso</strong>, e o mesmo pagamento nunca gera cotas duas vezes.
+          </p>
+          <button className="btn btn-primary" type="button" style={{ marginTop: 14 }} onClick={rodarTodos} disabled={todos}>
+            {todos ? "Rodando os testes…" : "Rodar todos os testes"}
+          </button>
+          {feitos.length > 0 && (
+            <Aviso tipo={aprovados.length === feitos.length ? "ok" : "erro"}>
+              {aprovados.length} de {feitos.length} testes com o resultado esperado.
+            </Aviso>
+          )}
+        </div>
+
+        {CASOS.map((caso) => {
+          const r = res[caso.cenario];
+          return (
+            <div
+              key={caso.cenario}
+              className={`sp-card ${r?.passou === true ? "passou" : r?.passou === false ? "falhou" : ""}`}
+            >
+              <div className="caso-cabeca">
+                <div>
+                  <h3>{caso.titulo}</h3>
+                  <p style={{ marginTop: 3 }}>{caso.oQueFaz}</p>
+                </div>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  type="button"
+                  onClick={() => rodar(caso)}
+                  disabled={r?.rodando || todos}
+                >
+                  {r?.rodando ? "…" : "Testar"}
+                </button>
               </div>
-              <button className="botao pequeno secundario" onClick={() => rodar(caso)} disabled={r?.rodando || todos}>
-                {r?.rodando ? "…" : "Testar"}
-              </button>
+              <p style={{ marginTop: 8 }}>
+                <strong>Esperado:</strong> {caso.esperado}
+              </p>
+              {r?.erro && <Aviso tipo="erro">{r.erro}</Aviso>}
+              {r?.linha && r.cob && (
+                <div className="caso-resultado">
+                  <p style={{ color: "var(--ink)", fontWeight: 600 }}>
+                    {r.passou ? "✓ Resultado esperado" : "✗ Resultado diferente do esperado"} · {segundos(r.ms!)}
+                  </p>
+                  <ul className="numeros">
+                    <li>
+                      <strong>{r.enviados}</strong>
+                      <span>{r.enviados === 1 ? "aviso" : "avisos"}</span>
+                    </li>
+                    <li>
+                      <strong>{r.linha.resumo.avisos_aceitos}</strong>
+                      <span>aceitos</span>
+                    </li>
+                    <li>
+                      <strong>{r.linha.resumo.emissoes_confirmadas}</strong>
+                      <span>emissões</span>
+                    </li>
+                  </ul>
+                  <p>
+                    <strong>O que a pessoa vê:</strong> {r.cob.mensagem}
+                  </p>
+                  <p className="mono" style={{ fontSize: 11, marginTop: 6 }}>
+                    respostas: {r.respostas!.join(", ")} · estado: {r.cob.estado}
+                  </p>
+                </div>
+              )}
             </div>
-            <p className="pequeno">
-              <span className="suave">Esperado:</span> {caso.esperado}
-            </p>
-            {r?.erro && <Aviso tipo="erro">{r.erro}</Aviso>}
-            {r?.linha && r.cob && (
-              <div className="caso-resultado">
-                <p className="forte">
-                  {r.passou ? "✓ Resultado esperado" : "✗ Resultado diferente do esperado"}
-                  <span className="suave pequeno"> · {segundos(r.ms!)}</span>
-                </p>
-                <ul className="numeros">
-                  <li>
-                    <strong>{r.enviados}</strong>
-                    <span>{r.enviados === 1 ? "aviso enviado" : "avisos enviados"}</span>
-                  </li>
-                  <li>
-                    <strong>{r.linha.resumo.avisos_aceitos}</strong>
-                    <span>aceitos</span>
-                  </li>
-                  <li>
-                    <strong>{r.linha.resumo.emissoes_confirmadas}</strong>
-                    <span>emissões</span>
-                  </li>
-                </ul>
-                <p className="pequeno">
-                  <span className="suave">O que a pessoa vê:</span> {r.cob.mensagem}
-                </p>
-                <p className="pequeno mono suave">
-                  respostas do servidor: {r.respostas!.join(", ")} · estado: {r.cob.estado}
-                </p>
-              </div>
-            )}
-          </section>
-        );
-      })}
+          );
+        })}
 
-      <section className="cartao">
-        <h2>E se a rede cair no meio?</h2>
-        <p className="suave">
-          Pix e registro das cotas não acontecem numa única operação. Por isso o servidor grava o pedido de emissão
-          junto com a confirmação do pagamento e anota o registro <em>antes</em> de enviá-lo. Se algo cair no meio, ele
-          confere o que já foi feito antes de tentar de novo. O pagamento fica garantido e a tela mostra
-          “Está demorando um pouco mais que o normal”, nunca um sucesso falso.
-        </p>
-      </section>
-
-      <button type="button" className="link centro bloco" onClick={() => ir("inicio")}>
-        ← Voltar para minha conta
-      </button>
-    </>
+        <div className="sp-card">
+          <h2>E se a rede cair no meio?</h2>
+          <p>
+            Pix e registro das cotas não acontecem numa única operação. Por isso o servidor grava o pedido de emissão
+            junto com a confirmação do pagamento e anota o registro <em>antes</em> de enviá-lo. Se algo cair no meio,
+            ele confere o que já foi feito antes de tentar de novo.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

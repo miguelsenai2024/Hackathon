@@ -4,10 +4,6 @@ import { cotasTxt, encurtar } from "../formato";
 import { Aviso } from "../componentes/Aviso";
 import { Linha } from "../componentes/Detalhes";
 
-/**
- * Página pública (sem login) aberta pelo QR do recibo.
- * Quem abre não precisa confiar em nós: o navegador pergunta direto à rede se aquele Pix virou cotas.
- */
 export function Verificar({ txid, txHash, aoSair }: { txid: string; txHash: string; aoSair: () => void }) {
   const [c, setC] = useState<Conferencia | null>(null);
   const [erro, setErro] = useState("");
@@ -39,74 +35,87 @@ export function Verificar({ txid, txHash, aoSair }: { txid: string; txHash: stri
   const autentico = c ? checagens.every((x) => x.ok) : false;
 
   return (
-    <>
-      <section className="cartao">
-        <p className="sobretitulo">Conferência independente</p>
-        <h1>Este recibo é verdadeiro?</h1>
-        <p className="suave">
-          Seu navegador está perguntando direto à rede pública, sem passar pelo nosso servidor. Qualquer pessoa pode
-          fazer esta conferência.
-        </p>
+    <section className="subpage" aria-label="Conferência de recibo">
+      <header className="subpage-top">
+        <button className="round-btn" type="button" aria-label="Voltar" onClick={aoSair}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <h1>Conferir recibo</h1>
+      </header>
 
-        {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        {!c && !erro && (
-          <div className="aguarde">
-            <span className="girando" aria-hidden />
-            <p>Consultando a rede…</p>
-          </div>
-        )}
+      <div className="subpage-sheet">
+        <div className="sp-card">
+          <p className="sp-kicker">Conferência independente</p>
+          <h2>Este recibo é verdadeiro?</h2>
+          <p>
+            Seu navegador está perguntando direto à rede pública, sem passar pelo nosso servidor. Qualquer pessoa pode
+            fazer esta conferência.
+          </p>
 
-        {c && (
-          <>
-            <div className={`veredito ${autentico ? "ok" : "falha"}`} role="status">
-              <span aria-hidden>{autentico ? "✓" : "✗"}</span>
-              <div>
-                <strong>{autentico ? "Recibo autêntico" : "Recibo não confere"}</strong>
-                <span>
-                  {autentico
-                    ? `${cotasTxt(c.cotas ?? 0)} ${c.cotas === 1 ? "emitida" : "emitidas"} para este Pix${c.quando ? ` em ${c.quando.toLocaleString("pt-BR")}` : ""}.`
-                    : "A rede não confirma o que este recibo diz. Não considere este investimento como feito."}
-                </span>
+          {erro && <Aviso tipo="erro">{erro}</Aviso>}
+          {!c && !erro && (
+            <div className="wait-box">
+              <span className="spinner-lg" aria-hidden="true" />
+              <span>Consultando a rede…</span>
+            </div>
+          )}
+
+          {c && (
+            <>
+              <div className={`veredito ${autentico ? "ok" : "falha"}`} role="status">
+                <span aria-hidden="true">{autentico ? "✓" : "✗"}</span>
+                <div>
+                  <strong>{autentico ? "Recibo autêntico" : "Recibo não confere"}</strong>
+                  <span>
+                    {autentico
+                      ? `${cotasTxt(c.cotas ?? 0)} ${c.cotas === 1 ? "emitida" : "emitidas"} para este Pix${c.quando ? ` em ${c.quando.toLocaleString("pt-BR")}` : ""}.`
+                      : "A rede não confirma o que este recibo diz. Não considere este investimento como feito."}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <ul className="verificacoes">
-              {checagens.map((x) => (
-                <li key={x.texto} className={x.ok ? "ok" : "falha"}>
-                  <span aria-hidden>{x.ok ? "✓" : "✗"}</span>
-                  <span>{x.texto}</span>
-                </li>
-              ))}
-            </ul>
+              <ul className="verificacoes">
+                {checagens.map((x) => (
+                  <li key={x.texto} className={x.ok ? "ok" : "falha"}>
+                    <span aria-hidden="true">{x.ok ? "✓" : "✗"}</span>
+                    <span>{x.texto}</span>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="tabela">
-              <Linha rotulo="Pix (id)">{encurtar(txid, 10, 6)}</Linha>
-              {c.bloco !== null && <Linha rotulo="Bloco">{c.bloco.toLocaleString("pt-BR")}</Linha>}
-              {c.para && (
-                <Linha rotulo="Conta de destino" mono>
-                  {encurtar(c.para, 8, 6)}
+              <div className="ok-card" style={{ background: "#fff" }}>
+                <Linha rotulo="Pix (id)">{encurtar(txid, 10, 6)}</Linha>
+                {c.bloco !== null && <Linha rotulo="Bloco">{c.bloco.toLocaleString("pt-BR")}</Linha>}
+                {c.para && (
+                  <Linha rotulo="Conta de destino" mono>
+                    {encurtar(c.para, 8, 6)}
+                  </Linha>
+                )}
+                <Linha rotulo="Operação" mono>
+                  <a href={linkTx(txHash)} target="_blank" rel="noreferrer" style={{ color: "var(--neon-ink)" }}>
+                    {encurtar(txHash)}
+                  </a>
                 </Linha>
-              )}
-              <Linha rotulo="Operação" mono>
-                <a href={linkTx(txHash)} target="_blank" rel="noreferrer">
-                  {encurtar(txHash)}
+              </div>
+
+              <p style={{ marginTop: 12, fontSize: 12 }}>
+                O id do Pix vira uma impressão digital (<span className="mono">keccak256("pix:" + id)</span>). O contrato
+                guarda essa impressão e recusa qualquer segunda emissão.{" "}
+                <a href={linkContrato()} target="_blank" rel="noreferrer" style={{ color: "var(--neon-ink)", fontWeight: 600 }}>
+                  Ver o contrato
                 </a>
-              </Linha>
-            </div>
-            <p className="suave pequeno">
-              Como funciona: o id do Pix vira uma impressão digital (<span className="mono">keccak256("pix:" + id)</span>
-              ). O contrato guarda essa impressão quando emite as cotas e recusa qualquer segunda emissão com ela.{" "}
-              <a href={linkContrato()} target="_blank" rel="noreferrer">
-                Ver o contrato
-              </a>
-              .
-            </p>
-          </>
-        )}
-      </section>
-      <button type="button" className="link centro bloco" onClick={aoSair}>
-        Conhecer o Cota em 60s →
-      </button>
-    </>
+                .
+              </p>
+            </>
+          )}
+        </div>
+
+        <button className="btn btn-primary" type="button" onClick={aoSair}>
+          Ir para o aplicativo
+        </button>
+      </div>
+    </section>
   );
 }

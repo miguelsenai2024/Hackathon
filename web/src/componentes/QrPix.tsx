@@ -25,7 +25,6 @@ export function QrPix({ conteudo }: { conteudo: string }) {
   return (
     <div className="qr">
       {src ? <img src={src} alt="QR Code do Pix de demonstração" width={180} height={180} /> : <div className="qr-vazio" />}
-      <span className="selo-demo">Demonstração: não é um Pix real</span>
       <button type="button" className="botao fantasma pequeno" onClick={copiar}>
         {copiado ? "Copiado!" : "Copiar código Pix"}
       </button>
