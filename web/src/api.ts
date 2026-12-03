@@ -22,8 +22,10 @@ function lerToken() {
   }
 }
 
-export function definirToken(t: string | null) {
+/** `persistir: false` mantém a sessão só nesta página (usado pela sessão de visitante da landing). */
+export function definirToken(t: string | null, persistir = true) {
   token = t;
+  if (!persistir) return;
   try {
     if (t) sessionStorage.setItem("sessao", t);
     else sessionStorage.removeItem("sessao");
