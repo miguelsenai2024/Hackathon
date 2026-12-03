@@ -3,11 +3,11 @@ import { TestesAoVivo } from "./TestesAoVivo";
 import { Tour } from "./Tour";
 
 const LINKS = {
-  app: "/",
-  lastro: "/?lastro=1",
+  app: "/app/",
+  lastro: "/app/?lastro=1",
   // hash de transação pública na Base Sepolia (recibo de exemplo do README), não é chave
   recibo:
-    "/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf", // segredo-publico-de-teste
+    "/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf", // segredo-publico-de-teste
   github: "https://github.com/miguelsenai2024/Hackathon",
 };
 

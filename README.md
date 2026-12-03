@@ -4,7 +4,7 @@
 
 O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro investimento. A pessoa entra pelo e-mail, simula um Pix de **R$ 10 por cota** e acompanha a emissão até receber um comprovante verificável na Base Sepolia. A carteira é criada em segundo plano. Para resgatar, a pessoa lê e confirma uma autorização em português.
 
-**[Abrir a plataforma](https://cota-em-60s.vercel.app/)** · **[Conferir um recibo](https://cota-em-60s.vercel.app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf)** · **[Ver a prova de lastro](https://cota-em-60s.vercel.app/?lastro=1)** · **[Ver o código no GitHub](https://github.com/miguelsenai2024/Hackathon)** <!-- segredo-publico-de-teste -->
+**[Abrir a plataforma](https://cota-em-60s.vercel.app/)** · **[Abrir o app](https://cota-em-60s.vercel.app/app/)** · **[Assistir ao pitch](https://youtu.be/mzi2dn5prMA)** · **[Conferir um recibo](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf)** · **[Ver a prova de lastro](https://cota-em-60s.vercel.app/app/?lastro=1)** · **[Ver o código no GitHub](https://github.com/miguelsenai2024/Hackathon)** <!-- segredo-publico-de-teste -->
 
 > **Ambiente de demonstração.** Pix, devolução, custódia financeira e pagamento de resgate são simulados. Os registros on-chain usam tokens de teste.
 
@@ -16,7 +16,7 @@ O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro i
 | **Criatividade** | [Carteira em segundo plano, recibo verificável e transparência](#como-funciona) |
 | **Validação** | [Evidência na rede e tempo medido](#evidências-da-demo), [resultados dos testes](#testes) e [limites do protótipo](#escopo-e-viabilidade) |
 | **Relevância** | [Roteiro de uso](#experimente-a-demo), [arquitetura](#arquitetura) e [guia oficial do Desafio 08](https://hacklabglina.com/assets/recursos/08-guia.md) |
-| **Apresentação** | [Pitch e evidências da demo](#evidências-da-demo) |
+| **Apresentação** | [Vídeo do pitch no YouTube](https://youtu.be/mzi2dn5prMA) · [Evidências da demo](#evidências-da-demo) |
 
 Cada critério vale até 20 pontos, totalizando 100 pela média dos avaliadores. O evento prevê 10 pontos extras para equipes com ao menos um integrante que registrou presença na live de abertura. [Critérios oficiais](https://hacklabglina.com/#criterios-titulo).
 
@@ -35,13 +35,13 @@ O público prioritário é quem já usa Pix e quer entender o primeiro investime
 
 ## Experimente a demo
 
-1. Abra a plataforma, clique em **Começar agora** e informe um e-mail fictício exclusivo para o seu teste, como `banca-nexus-01@example.com`. A tela mostra o código de seis dígitos da demo. [Abrir a plataforma](https://cota-em-60s.vercel.app/).
+1. Abra a [plataforma](https://cota-em-60s.vercel.app/). A página inicial explica o produto e permite rodar os testes de segurança ao vivo. Clique em **Abrir o app**, depois em **Começar agora** e informe um e-mail fictício exclusivo para o seu teste, como `banca-nexus-01@example.com`. A tela mostra o código de seis dígitos da demo. [Abrir o app](https://cota-em-60s.vercel.app/app/).
 2. Escolha **Investir**, selecione **R$ 10** e clique em **Continuar** para gerar o Pix. Use **Pagar no app do banco (demo)** e acompanhe o cronômetro até a confirmação.
 3. Abra o investimento no **Extrato** para ver o comprovante. Use a opção de verificar o recibo ou abra a transação no explorador.
 4. Em **Resgatar**, selecione uma cota, leia a autorização e confirme. Depois, confira no extrato o resgate e o pagamento simulado.
 5. Na engrenagem **Configurações**, abra **Bastidores** para acompanhar os cenários de teste e **Transparência** para conferir a prova de lastro. Em dispositivo compatível, você também pode cadastrar uma passkey para os próximos acessos.
 
-**Disponibilidade da demo em 03/12/2026.** A interface, a API e a consulta pública de transparência responderam. O saldo da carteira de teste estava abaixo do limite padrão de gás para novas operações. Se a compra ou o resgate estiverem indisponíveis, confira o recibo já registrado ou reproduza a jornada local. [Recibo de teste](https://cota-em-60s.vercel.app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf) · [Rodar localmente](#rodar-localmente) · [Estado da API](https://cota-em-60s-api.onrender.com/saude). <!-- segredo-publico-de-teste -->
+**Disponibilidade da demo em 03/12/2026.** A interface, a API e a consulta pública de transparência responderam. O saldo da carteira de teste estava abaixo do limite padrão de gás para novas operações. Se a compra ou o resgate estiverem indisponíveis, confira o recibo já registrado ou reproduza a jornada local. [Recibo de teste](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf) · [Rodar localmente](#rodar-localmente) · [Estado da API](https://cota-em-60s-api.onrender.com/saude). <!-- segredo-publico-de-teste -->
 
 ## Como funciona
 
@@ -57,7 +57,7 @@ O público prioritário é quem já usa Pix e quer entender o primeiro investime
 | **Cerca de 14 s** em uma tomada gravada em 02/12/2026 | Do envio do pedido de código no login até a confirmação da cota no cronômetro. A tomada usou a aplicação local conectada à Base Sepolia e Pix simulado. O tempo varia com a rede e o ritmo de uso. |
 | **1 CGLD emitida na Base Sepolia** | Transação de 02/12/2026 confirmada no bloco **66297575**. O explorador permite conferir a emissão da cota de teste. [Ver transação no Blockscout](https://base-sepolia.blockscout.com/tx/0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf). <!-- segredo-publico-de-teste --> |
 | **4 CGLD resgatadas na Base Sepolia** | A queima registrada em 27/11/2026 pertence a um teste anterior ao pitch. O pagamento em reais foi simulado. [Ver transação no Blockscout](https://base-sepolia.blockscout.com/tx/0x8e95eaec30fa67a0aa5895cf992d63986d49c7ac8d1c0c4c1e0824456e5c11af). <!-- segredo-publico-de-teste --> |
-| **Pitch de 2 min 59,6 s** | Apresenta o problema e mostra a aplicação em uso dentro dos três minutos do evento. O roteiro acima permite reproduzir a jornada. O link público do vídeo está pendente. |
+| **Pitch de 2 min 59,6 s** | Apresenta o problema e mostra a aplicação em uso dentro dos três minutos do evento. O roteiro acima permite reproduzir a jornada. **[Assistir ao pitch no YouTube](https://youtu.be/mzi2dn5prMA)** |
 
 ## Arquitetura
 
@@ -99,7 +99,7 @@ npm ci
 npm run dev
 ```
 
-Acesse [localhost:3000](http://localhost:3000) e repita o roteiro. A [saúde da API](http://localhost:3001/saude) fica na porta 3001. Para verificar transações no explorador, use a demo pública ou configure a Base Sepolia. O guia também cobre execução com o contrato no Hardhat local. [Guia completo](GUIA_COMPLETO.md).
+Acesse [localhost:3000](http://localhost:3000) para a página inicial ou [localhost:3000/app/](http://localhost:3000/app/) para o app, e repita o roteiro. A [saúde da API](http://localhost:3001/saude) fica na porta 3001. Para verificar transações no explorador, use a demo pública ou configure a Base Sepolia. O guia também cobre execução com o contrato no Hardhat local. [Guia completo](GUIA_COMPLETO.md).
 
 ## Testes
 
