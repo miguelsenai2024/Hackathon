@@ -276,12 +276,12 @@ export function PainelOtp({
         for (let k = 0; k < 6; k++) {
           agendar(() => {
             setCodigo(demo.slice(0, k + 1));
-          }, k * 55);
+          }, k * 110);
         }
         agendar(() => {
           void verificarReal(desafio.id, demo, runId, pedido);
-        }, 6 * 55 + 60);
-      }, 150);
+        }, 6 * 110 + 140);
+      }, 300);
     } else {
       agendar(() => inputRef.current?.focus(), 350);
     }
@@ -317,19 +317,19 @@ export function PainelOtp({
 
       // garante tempo mínimo para o scatter ficar visível antes de virar verde
       const decorrido = Date.now() - inicioAnim;
-      if (decorrido < 300) await new Promise((res) => setTimeout(res, 300 - decorrido));
+      if (decorrido < 650) await new Promise((res) => setTimeout(res, 650 - decorrido));
       if (runIdRef.current !== runId) return;
 
       setFase("ok");
-      await new Promise((res) => setTimeout(res, 320));
+      await new Promise((res) => setTimeout(res, 650));
       if (runIdRef.current !== runId) return;
 
       setFase("collapse");
-      await new Promise((res) => setTimeout(res, 240));
+      await new Promise((res) => setTimeout(res, 420));
       if (runIdRef.current !== runId) return;
 
       setFase("merged");
-      await new Promise((res) => setTimeout(res, 420));
+      await new Promise((res) => setTimeout(res, 750));
       if (runIdRef.current !== runId) return;
 
       aoVerificar();
@@ -462,7 +462,7 @@ export function PainelOtp({
             "--r": `${r}deg`,
             "--s": s,
             "--fd": `${-i * 0.35}s`,
-            transitionDelay: fase === "scatter" ? `${i * 35}ms` : "0ms",
+            transitionDelay: fase === "scatter" ? `${i * 60}ms` : "0ms",
             opacity,
           } as CSSProperties;
 

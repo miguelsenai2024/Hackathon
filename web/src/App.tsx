@@ -3,6 +3,7 @@ import { api, type Carteira, definirToken, ErroApi, type Movimento, temSessao } 
 import { jornada } from "./jornada";
 import { BarraStatus } from "./componentes/BarraStatus";
 import { Hero3D } from "./componentes/Hero3D";
+import { Abertura } from "./componentes/Abertura";
 import {
   type DesafioLogin,
   PainelLogin,
@@ -37,6 +38,8 @@ export function App() {
   const [movimentoSelecionado, setMovimentoSelecionado] = useState<Movimento | null>(null);
   const [cotasRepetir, setCotasRepetir] = useState<number | undefined>(undefined);
   const { escuro } = useTema();
+  // Tela de abertura: só ao abrir/recarregar o site sem conta logada; depois desce revelando o app.
+  const [abertura, setAbertura] = useState<"visivel" | "saindo" | "fim">(() => (temSessao() ? "fim" : "visivel"));
 
   const [desafio, setDesafio] = useState<DesafioLogin | null>(null);
   const [carteira, setCarteira] = useState<Carteira | null>(null);
@@ -328,6 +331,10 @@ export function App() {
               setConferindo(null);
             }}
           />
+        )}
+
+        {abertura !== "fim" && (
+          <Abertura aoSair={() => setAbertura("saindo")} aoTerminar={() => setAbertura("fim")} />
         )}
 
         <div className="home-indicator" aria-hidden="true" />

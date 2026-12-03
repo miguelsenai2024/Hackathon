@@ -5,6 +5,7 @@ import { api, type Carteira, type Cobranca, ErroApi, type Movimento, type Resgat
 import { brl, cotasTxt, encurtar, segundos } from "../formato";
 import { linkContrato, linkTx, linkVerificacao, REDE } from "../rede";
 import { Aviso } from "../componentes/Aviso";
+import { type CartaoCarteira, CarteiraCartoes } from "../componentes/CarteiraCartoes";
 
 const ESTADOS: Record<string, string> = {
   COBRANCA_CRIADA: "Aguardando Pix",
@@ -30,13 +31,6 @@ function lerPasskeySalva() {
   } catch {
     return false;
   }
-}
-
-function formatarNumeroBrl(centavos: number) {
-  return (centavos / 100).toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 }
 
 function classeIconeMovimento(m: Movimento) {
@@ -114,10 +108,22 @@ function IconeMovimento({ saida }: { saida: boolean }) {
   );
 }
 
+/* Moedas da carteira. `reais` = quantos R$ vale 1 unidade da moeda.
+   Cotação fixa de demonstração: o backend só opera em BRL. */
+const MOEDAS: {
+  id: string;
+  reais: number;
+  bandeira: CartaoCarteira["bandeira"];
+  tema: CartaoCarteira["tema"];
+}[] = [
+  { id: "BRL", reais: 1, bandeira: "visa", tema: "lima" },
+  { id: "USD", reais: 5.4, bandeira: "mastercard", tema: "grafite" },
+];
+
 /* =====================================================================
    Top dark area of Home:
    - Single Gear icon (Configurações / Bastidores)
-   - Static "Total investido" (no carousel, real cumulative backend balance)
+   - Carteira com cartões de moeda: disponível para investir + cotas compradas
    - Dual action buttons: "Investir" and "Resgatar"
    ===================================================================== */
 export function InicioTopo({
@@ -134,6 +140,9 @@ export function InicioTopo({
   aoAbrirConfig: () => void;
 }) {
   const podeResgatar = !!carteira && carteira.cotas_disponiveis_para_resgate > 0;
+  const [ordem, setOrdem] = useState(() => MOEDAS.map((m) => m.id));
+  // Quanto ainda dá para investir hoje (limite diário do backend), em reais.
+  const disponivelBrl = carteira ? carteira.limites_hoje.investimento.disponivel_centavos / 100 : null;
 
   return (
     <section
@@ -163,25 +172,27 @@ export function InicioTopo({
         </div>
       </header>
 
-      <div className="cur-wrap">
-        <div className="cur-pill">
-          Moeda atual <span className="cur-code">BRL</span>
-        </div>
-      </div>
-
-      {/* Total investido fixo (sem carrossel), acumulativo direto do backend */}
-      <div className="total-block">
-        <span className="cap">Total investido</span>
-        <div className="amount">
-          <span className="sym">R$</span>
-          <span className="num">{carteira ? formatarNumeroBrl(carteira.valor_centavos) : "—"}</span>
-        </div>
-        {carteira && (
-          <span className="total-sub">
-            {cotasTxt(carteira.cotas)} {carteira.cotas === 1 ? "comprada" : "compradas"} no total.
-          </span>
+      {/* Cartões: um por moeda; clicar no cartão de trás troca a moeda atual */}
+      <CarteiraCartoes
+        cartoes={MOEDAS.map((m) => ({
+          id: m.id,
+          moeda: m.id,
+          bandeira: m.bandeira,
+          tema: m.tema,
+          valor: disponivelBrl == null ? null : disponivelBrl / m.reais,
+        }))}
+        ordem={ordem}
+        aoEscolher={(id) => setOrdem((o) => [id, ...o.filter((x) => x !== id)])}
+      />
+      <p className="cartoes-cotas">
+        {carteira ? (
+          <>
+            <strong>{carteira.cotas}</strong> {carteira.cotas === 1 ? "cota comprada" : "cotas compradas"}
+          </>
+        ) : (
+          " "
         )}
-      </div>
+      </p>
 
       {/* Botões Investir e Resgatar */}
       <div className="dash-actions">
@@ -314,7 +325,11 @@ export function InicioHistorico({
                 {g.itens.map((m) => {
                   const saida = m.tipo === "RESGATE";
                   const cls = classeIconeMovimento(m);
-                  const categoria = `${saida ? "Resgate" : "Aporte"} · ${cotasTxt(m.cotas)}`;
+                  // Só o que foi confirmado na rede entra no saldo; o resto aparece com o status e valor apagado.
+                  const efetivado = m.estado === "EMISSAO_CONFIRMADA" || m.estado === "CONFIRMADO";
+                  const categoria =
+                    `${saida ? "Resgate" : "Aporte"} · ${cotasTxt(m.cotas)}` +
+                    (efetivado ? "" : ` · ${ESTADOS[m.estado] ?? m.estado}`);
                   return (
                     <li key={m.id} className={`tx ${destacarPrimeiro && m.id === primeiroId ? "fresh" : ""}`}>
                       <button className="tx-btn" type="button" onClick={() => aoSelecionarMovimento(m)}>
@@ -325,8 +340,8 @@ export function InicioHistorico({
                           <strong>Fundo Glina Demo</strong>
                           <small>{categoria}</small>
                         </span>
-                        <span className={`val ${saida ? "out" : "in"}`}>
-                          {saida ? "-" : "+"}
+                        <span className={`val ${saida ? "out" : "in"}${efetivado ? "" : " pendente"}`}>
+                          {efetivado ? (saida ? "-" : "+") : ""}
                           {brl(m.valor_centavos)}
                         </span>
                       </button>
@@ -394,7 +409,6 @@ export function ModalDetalheMovimento({
   }, [movimento.id, movimento.tipo]);
 
   const txHash = movimento.tx_hash ?? cobranca?.recibo?.tx_hash ?? resgate?.recibo?.tx_hash ?? null;
-  const rede = cobranca?.recibo?.rede ?? resgate?.recibo?.rede ?? "base-sepolia";
   const comprovanteUrl = cobranca?.recibo?.comprovante_url ?? resgate?.recibo?.comprovante_url ?? (txHash ? linkTx(txHash) : null);
   const linkPublico = !saida && txHash ? linkVerificacao(movimento.id, txHash) : null;
 
@@ -556,10 +570,6 @@ export function ModalDetalheMovimento({
         {/* Cartão visual escuro no rodapé (prova on-chain / rede) */}
         <div className="tx-chain-card">
           <div className="tx-chain-info">
-            <span className="tx-chain-badge">
-              <i />
-              {txHash ? `Registrado, ${rede}` : "Registro de custódia"}
-            </span>
             <strong>{txHash ? "Recibo verificável na rede" : statusTexto}</strong>
             <small>
               {txHash

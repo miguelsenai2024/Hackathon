@@ -22,7 +22,22 @@ export async function montarCtx(config: Config): Promise<Ctx> {
     });
   } else {
     console.warn("[aviso] RPC_URL vazio: usando REDE FALSA em memória. Não use isso na demo final.");
-    rede = new RedeFalsa(1500);
+    const falsa = new RedeFalsa(1500);
+    // Saldos da rede falsa somem a cada reinício; o banco não. Reconstrói a partir do que já foi confirmado.
+    const [emissoes, resgates] = await Promise.all([
+      db.query<{ txid: string; carteira: string; cotas: number; tx_hash: string | null }>(
+        `SELECT c.txid, u.carteira, c.cotas, c.tx_hash
+         FROM cobrancas c JOIN usuarios u ON u.id = c.usuario_id
+         WHERE c.estado = 'EMISSAO_CONFIRMADA'`,
+      ),
+      db.query<{ carteira: string; cotas: number }>(
+        `SELECT u.carteira, r.cotas
+         FROM resgates r JOIN usuarios u ON u.id = r.usuario_id
+         WHERE r.estado = 'CONFIRMADO'`,
+      ),
+    ]);
+    falsa.restaurar({ emissoes: emissoes.rows, resgates: resgates.rows });
+    rede = falsa;
   }
   // Rede falsa ou blockchain local: o hash não existe no explorador público, então não há link.
   if (rede instanceof RedeFalsa || /\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(config.rpcUrl)) {

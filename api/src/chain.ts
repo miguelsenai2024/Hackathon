@@ -270,6 +270,30 @@ export class RedeFalsa implements Rede {
     this.latenciaMs = latenciaMs;
   }
 
+  /**
+   * A rede falsa vive em memória, mas o banco (PGlite) fica em disco: sem isto, cada reinício da API
+   * (ex.: `node --watch`) zerava os saldos enquanto o histórico continuava lá. Reaplica o que o banco
+   * diz que JÁ foi confirmado na rede: emissões, resgates queimados e nonces usados.
+   */
+  restaurar(estado: {
+    emissoes: { txid: string; carteira: string; cotas: number; tx_hash: string | null }[];
+    resgates: { carteira: string; cotas: number }[];
+  }) {
+    for (const e of estado.emissoes) {
+      const pid = paymentIdDe(e.txid);
+      if (this.processados.has(pid)) continue;
+      const hash = e.tx_hash ?? pid;
+      this.processados.set(pid, hash);
+      const k = this.chave(e.carteira);
+      this.saldos.set(k, (this.saldos.get(k) ?? 0) + e.cotas);
+    }
+    for (const r of estado.resgates) {
+      const k = this.chave(r.carteira);
+      this.saldos.set(k, Math.max(0, (this.saldos.get(k) ?? 0) - r.cotas));
+      this.nonces.set(k, (this.nonces.get(k) ?? 0n) + 1n);
+    }
+  }
+
   private checarRede() {
     if (this.foraDoAr) throw new Error("RPC indisponível (simulado)");
   }
