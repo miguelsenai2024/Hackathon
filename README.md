@@ -4,7 +4,7 @@
 
 O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro investimento. A pessoa pode entrar sem conta na demo ou usar o login por e-mail, simula um Pix de **R$ 10 por cota** e acompanha a emissão até receber um comprovante verificável na Base Sepolia. A carteira é criada em segundo plano. Para resgatar, a pessoa lê e confirma uma autorização em português.
 
-**[Abrir a plataforma](https://cota-em-60s.vercel.app/)** · **[Abrir o app](https://cota-em-60s.vercel.app/app/)** · **[Assistir ao pitch](https://youtu.be/mzi2dn5prMA)** · **[Conferir um recibo](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf)** · **[Ver a prova de lastro](https://cota-em-60s.vercel.app/app/?lastro=1)** · **[Ver o código no GitHub](https://github.com/miguelsenai2024/Hackathon)** <!-- segredo-publico-de-teste -->
+**[Abrir a plataforma](https://cota-em-60s.vercel.app/)** · **[Abrir o app](https://cota-em-60s.vercel.app/app/)** · **[Assistir ao pitch](https://youtu.be/mzi2dn5prMA)** · **[Assistir à demonstração](https://youtu.be/oTs2j6-LNzU)** · **[Conferir um recibo](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf)** · **[Ver a prova de lastro](https://cota-em-60s.vercel.app/app/?lastro=1)** · **[Ver o código no GitHub](https://github.com/miguelsenai2024/Hackathon)** <!-- segredo-publico-de-teste -->
 
 > **Ambiente de demonstração.** Pix, devolução, custódia financeira e pagamento de resgate são simulados. Os registros on-chain usam tokens de teste. Quando a API está indisponível e o app oferece o modo de teste local, a jornada é simulada no navegador e não grava transações na blockchain.
 
@@ -16,7 +16,7 @@ O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro i
 | **Criatividade** | [Carteira em segundo plano, recibo verificável e transparência](#como-funciona) |
 | **Validação** | [Evidência na rede e tempo medido](#evidências-da-demo), [resultados dos testes](#testes) e [limites do protótipo](#escopo-e-viabilidade) |
 | **Relevância** | [Roteiro de uso](#experimente-a-demo), [arquitetura](#arquitetura) e [guia oficial do Desafio 08](https://hacklabglina.com/assets/recursos/08-guia.md) |
-| **Apresentação** | [Vídeo do pitch no YouTube](https://youtu.be/mzi2dn5prMA) · [Evidências da demo](#evidências-da-demo) · [Documentação Técnica – HackLab Equipe Nexus](docs/Documentacao_Tecnica_HackLab_Equipe_Nexus.pdf)
+| **Apresentação** | [Vídeo do pitch no YouTube](https://youtu.be/mzi2dn5prMA) · [Demonstração da plataforma](https://youtu.be/oTs2j6-LNzU) · [Evidências da demo](#evidências-da-demo) · [Documentação Técnica – HackLab Equipe Nexus](docs/Documentacao_Tecnica_HackLab_Equipe_Nexus.pdf)
 
 ## Problema e impacto
 
