@@ -1,17 +1,496 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050505" />
-    <link rel="icon" href="/icone.svg" type="image/svg+xml" />
-    <title>A ponte para o seu primeiro investimento</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="raiz"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Bank — Do Pix à cota em 60s</title>
+  <meta name="description" content="O Nexus usa um método de pagamento que a maioria dos brasileiros usam hoje em dia, o Pix. Apresentamos através desse projeto uma porta de entrada para o primeiro investimento através do que grande parte da nação já está acostumada. Sem instalar carteira, frase de recuperação e com um recibo que qualquer pessoa pode conferir." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Archivo:wdth,wght@125,800&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/landing/vendor/scrollcraft.css" />
+  <link rel="stylesheet" href="/landing/styles.css" />
+  <script>
+    var q = new URLSearchParams(location.search);
+    if (q.has("verificar") || q.has("lastro")) location.replace("/app/" + location.search + location.hash);
+    document.documentElement.classList.add('js');
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    if (!location.hash) window.scrollTo(0, 0);
+  </script>
+</head>
+<body>
+  <!-- ScrollCraft global progress bar & subtle grain -->
+  <div data-sc-progress aria-hidden="true"></div>
+  <div class="sc-grain" aria-hidden="true"></div>
+
+  <!-- Ambient Background Layers -->
+  <div class="page-wrapper">
+
+    <!-- ==================== FIRST SECTION: PIXEL SWAP INTRO ==================== -->
+    <div class="pixel-swap hero-pixel-swap" id="heroPixelSwap" data-sc-act="flow" data-sc-drift="#040404">
+      <div class="pixel-swap__layer hero-pixel-swap__layer" data-visible="false">
+        <div class="hero__glow" aria-hidden="true"></div>
+
+        <!-- ==================== HEADER / NAVBAR ==================== -->
+        <header class="navbar" id="top">
+          <div class="container navbar__inner">
+            <a href="#top" class="brand-logo" aria-label="Nexus Bank Home">Nexus Bank</a>
+
+            <nav class="navbar__nav" aria-label="Navegação principal">
+              <a href="#jornada" class="navbar__link">Como funciona</a>
+              <a href="#how-it-works" class="navbar__link">Recursos</a>
+              <a href="#features" class="navbar__link">Segurança</a>
+              <a href="#what-we-do" class="navbar__link">Arquitetura</a>
+            </nav>
+
+            <div class="navbar__actions">
+              <a href="/app/" class="landing-demo-link">Abrir o app</a>
+              <button class="navbar__burger" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Dropdown Menu -->
+          <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+            <a href="#jornada" class="mobile-menu__link">Como funciona</a>
+            <a href="#how-it-works" class="mobile-menu__link">Recursos</a>
+            <a href="#features" class="mobile-menu__link">Segurança</a>
+            <a href="#what-we-do" class="mobile-menu__link">Arquitetura</a>
+          </div>
+        </header>
+
+        <!-- ==================== HERO SECTION ==================== -->
+        <section class="hero">
+          <div class="container hero__inner">
+            <!-- Centered Copy -->
+            <div class="hero__content">
+              <h1 class="hero__title hero-fold-pending" id="heroFoldTitle">
+                <span class="grad-line grad-line--1">Do Pix à cota</span>
+                <span class="grad-line grad-line--2">em 60s</span>
+              </h1>
+
+              <p class="hero__subtitle hero-fold-pending" id="heroFoldSubtitle">
+                O Nexus usa um método de pagamento que a maioria dos brasileiros usam hoje em dia, o Pix. Apresentamos através desse projeto uma porta de entrada para o primeiro investimento através do que grande parte da nação já está acostumada. Sem instalar carteira, frase de recuperação e com um recibo que qualquer pessoa pode conferir.
+              </p>
+            </div>
+
+            <!-- Stacked Debit Cards -->
+            <div class="hero-cards hero-cards--pending" id="heroCards" role="img" aria-label="Nexus Bank debit cards in pearl, violet and black">
+              <div class="hero-cards__floor" aria-hidden="true"></div>
+
+              <div class="pay-card pay-card--black" aria-hidden="true">
+                <span class="pay-card__type">Debit</span>
+                <span class="pay-card__circles"><i></i><i></i></span>
+              </div>
+
+              <div class="pay-card pay-card--violet" aria-hidden="true">
+                <span class="pay-card__type">Debit</span>
+                <span class="pay-card__circles"><i></i><i></i></span>
+              </div>
+
+              <div class="pay-card pay-card--pearl" aria-hidden="true">
+                <span class="pay-card__type">Debit</span>
+                <span class="pay-card__brand">Nexus Bank</span>
+                <span class="pay-card__chip"></span>
+                <span class="pay-card__circles"><i></i><i></i></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <main>
+
+      <!-- Subtle Section Ambient Separator -->
+      <div class="section-bridge" aria-hidden="true"></div>
+
+      <!-- ==================== SECTION 2: BARREIRA / DADOS ==================== -->
+      <section class="path-section" id="how-it-works" data-sc-act="flow" data-sc-drift="#0a0a0a">
+        <div class="container">
+          <div class="path-section__header">
+            <h2 class="section-title section-title--center">
+              <span class="title-bright">A barreira para investir não é o</span>
+              <span class="title-muted">dinheiro. É o caminho.</span>
+            </h2>
+            <p class="path-section__subtitle">
+              Quem nunca investiu precisa decidir quanto colocar, entender o que recebeu e saber como resgatar. Quando o primeiro passo ainda exige carteira, frase de recuperação e taxa de rede, a maioria desiste antes de começar.
+            </p>
+          </div>
+
+          <div class="path-grid">
+            <!-- Card 1 -->
+            <article class="process-card" data-sc-spotlight>
+              <div class="process-card__top">
+                <div class="process-card__icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+                <h3 class="process-card__stat">
+                  <strong class="sc-nums" data-stat-target="107.7" data-stat-decimals="1">107,7</strong> <span>mi</span>
+                </h3>
+                <p class="process-card__desc">
+                  de brasileiros com 16 anos ou mais (64%) não têm investimentos financeiros.
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article class="process-card" data-sc-spotlight>
+              <div class="process-card__top">
+                <div class="process-card__icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 10l5-5 5 5"></path>
+                    <path d="M17 14l-5 5-5-5"></path>
+                    <path d="M12 5v14"></path>
+                  </svg>
+                </div>
+                <h3 class="process-card__stat">
+                  <strong class="sc-nums" data-stat-target="148.13" data-stat-decimals="2">148,13</strong> <span>mi</span>
+                </h3>
+                <p class="process-card__desc">
+                  de pessoas físicas fizeram ou receberam pelo menos um Pix em dezembro de 2025.
+                </p>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="process-card" data-sc-spotlight>
+              <div class="process-card__top">
+                <div class="process-card__icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-6 4 4 8-8"></path>
+                    <path d="M14 7h7v7"></path>
+                  </svg>
+                </div>
+                <h3 class="process-card__stat">
+                  <strong class="sc-nums" data-stat-target="77" data-stat-decimals="0" data-stat-suffix="%">77%</strong>
+                </h3>
+                <p class="process-card__desc">
+                  das pessoas de 50 a 59 anos já usam Pix. O público do desafio já sabe dar o primeiro passo.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: MONEY FLOW (scroll-driven, anime.js) ==================== -->
+      <section class="flow" id="features" aria-labelledby="flow-title" data-sc-act="flow" data-sc-drift="#070807">
+        <h2 class="visually-hidden" id="flow-title">O que protege cada operação?</h2>
+
+        <div class="flow__track">
+          <div class="flow__stage">
+            <!-- Intro copy that hugs the card, then gets pushed off as it grows -->
+            <div class="flow-intro flow-intro--top" aria-hidden="true">
+              <span class="flow-intro__mask"><span class="flow-intro__line">O que protege</span></span>
+            </div>
+            <div class="flow-intro flow-intro--bottom" aria-hidden="true">
+              <span class="flow-intro__mask"><span class="flow-intro__line">cada operação?</span></span>
+            </div>
+
+            <!-- The card that expands into the full scene -->
+            <div class="flow-panel">
+              <div class="flow-panel__ground" aria-hidden="true"></div>
+
+              <div class="flow-big" aria-hidden="true">
+                <span class="flow-big__mask"><span class="flow-big__word">Pix</span></span>
+              </div>
+
+              <!-- Steps scene: same design as reference/aba (orbit nav, sliding copy, particle icons) -->
+              <div class="flow-aba">
+                <div class="flow-aba__bg" aria-hidden="true"></div>
+                <nav class="flow-aba__orbit" aria-label="Escolha uma etapa">
+                  <button type="button" aria-label="01 Pix"><i></i>01</button>
+                  <button type="button" aria-label="02 Emissão"><i></i>02</button>
+                  <button type="button" aria-label="03 Resgate"><i></i>03</button>
+                  <button type="button" aria-label="04 Limites"><i></i>04</button>
+                </nav>
+                <div class="flow-aba__stage">
+                  <article class="flow-aba__step">
+                    <h3>Pix</h3>
+                    <p>Conferimos a origem do aviso, o valor e o horário do Pix. Se o valor estiver incorreto ou o pagamento for feito após o prazo, a demo registra a devolução.</p>
+                  </article>
+                  <article class="flow-aba__step">
+                    <h3>Emissão</h3>
+                    <p>Cada Pix válido gera uma única emissão de cotas, mesmo que o aviso chegue várias vezes. Se a rede cair, a tela mostra que a emissão está pendente e só libera o comprovante após a confirmação.</p>
+                  </article>
+                  <article class="flow-aba__step">
+                    <h3>Resgate</h3>
+                    <p>Antes de autorizar, você vê quantas cotas vai resgatar e o valor em reais. O pedido só segue depois da sua confirmação.</p>
+                  </article>
+                  <article class="flow-aba__step">
+                    <h3>Limites</h3>
+                    <p>Você pode conferir quanto ainda pode investir ou resgatar no dia. Se a reserva para pagar as taxas da rede estiver baixa, a demo pode pausar novas operações e dar prioridade aos Pix já pagos.</p>
+                  </article>
+                </div>
+                <canvas class="flow-aba__particles" aria-hidden="true"></canvas>
+              </div>
+
+              <!-- Progress line with its leading dot -->
+              <div class="flow-progress" aria-hidden="true">
+                <span class="flow-progress__line"></span>
+                <span class="flow-progress__head"><i></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3.5: COMO FUNCIONA (horizontal editorial scroll, anime.js) ==================== -->
+      <section class="hjourney" id="jornada" aria-labelledby="hjourney-title" data-sc-act="flow" data-sc-drift="#000000">
+        <h2 class="visually-hidden" id="hjourney-title">Como o app funciona, do saldo ao resgate, em seis telas</h2>
+
+        <div class="hjourney__track">
+          <div class="hjourney__stage">
+            <div class="hjourney__ambient" aria-hidden="true"></div>
+
+            <div class="hjourney__workspace">
+              <div class="hjourney__viewport">
+                <div class="hjourney__rail">
+
+                  <!-- ==================== OPENING ==================== -->
+                  <div class="hj-intro">
+                    <span class="hj-eyebrow">Hacklab Glina 2026</span>
+                    <p class="hj-intro__title">Do saldo ao resgate, em seis telas.</p>
+                    <p class="hj-lead">O protótipo que fizemos para o desafio “Do Pix à cota em 60 segundos”: investir em cotas de um fundo pagando com Pix, sem senha, sem chave e sem jargão.</p>
+                    <span class="hj-intro__cue" aria-hidden="true">Role <i>&rarr;</i></span>
+                  </div>
+
+                  <!-- ==================== 01 · INÍCIO ==================== -->
+                  <article class="hj-spread hj-spread--high" data-hj-step="0" data-hj-chapter-name="Parte 1 · Seu dinheiro">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/01-inicio.png" alt="Tela inicial do app com saldo, cotas compradas e histórico" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Início</span>
+                      <h3 class="hj-headline">Tudo o que importa em uma tela.</h3>
+                      <p class="hj-lead">Quanto você tem para investir, quantas cotas já comprou e só dois botões: Investir e Resgatar. Cada movimento do histórico abre o próprio recibo.</p>
+                      <div class="hj-fact">
+                        <strong>2 botões</strong>
+                        <span>Investir e Resgatar, sempre no mesmo lugar.</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <!-- ==================== 02 · INVESTIR ==================== -->
+                  <article class="hj-spread hj-spread--low" data-hj-step="1" data-hj-chapter-name="Parte 2 · Investir">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/02-investir.png" alt="Tela Investir do app, escolhendo o valor e as cotas" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Investir</span>
+                      <h3 class="hj-headline">Você pensa em reais. O app conta as cotas.</h3>
+                      <p class="hj-lead">Digite o valor ou toque em R$ 10, 50, 100 ou 500. Antes de pagar, a tela já mostra quantas cotas esse valor compra.</p>
+                      <div class="hj-fact">
+                        <strong>R$ 10,00</strong>
+                        <span>o preço de cada cota na demonstração.</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <!-- ==================== 03 · PAGAR COM PIX ==================== -->
+                  <article class="hj-spread hj-spread--high" data-hj-step="2" data-hj-chapter-name="Parte 2 · Investir">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/03-pix.png" alt="Tela Pague com Pix do app, com QR Code" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Pix</span>
+                      <h3 class="hj-headline">Paga com o Pix de sempre.</h3>
+                      <p class="hj-lead">QR Code ou copia e cola, como em qualquer cobrança. A tela mostra em que etapa o pagamento está. Se o Pix vencer, ele não vira cota e o dinheiro volta.</p>
+                      <div class="hj-fact">
+                        <strong>4 etapas</strong>
+                        <span>Pix gerado, pagamento, registrando e na conta.</span>
+                      </div>
+                      <p class="hj-note">*Na demonstração, um botão faz o papel do banco.</p>
+                    </div>
+                  </article>
+
+                  <!-- ==================== 04 · CONFIRMADO ==================== -->
+                  <article class="hj-spread hj-spread--low" data-hj-step="3" data-hj-chapter-name="Parte 3 · Comprovar">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/04-confirmado.png" alt="Tela de sucesso do app após o Pix" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Pronto</span>
+                      <h3 class="hj-headline">Cota na conta em segundos.</h3>
+                      <p class="hj-lead">Quando o banco confirma o Pix, as cotas são registradas e o cronômetro para. A tela resume quanto você pagou, quantas cotas recebeu e quanto tempo levou.</p>
+                      <div class="hj-fact">
+                        <strong>8,8 s</strong>
+                        <span>do Pix à cota, medidos na gravação.</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <!-- ==================== 05 · CONFERIR RECIBO ==================== -->
+                  <article class="hj-spread hj-spread--high" data-hj-step="4" data-hj-chapter-name="Parte 3 · Comprovar">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/05-recibo.png" alt="Recibo do investimento confirmado no app" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Recibo</span>
+                      <h3 class="hj-headline">Não confie em nós: confira.</h3>
+                      <p class="hj-lead">O recibo é checado direto na rede pública, sem passar pelo nosso servidor. Ele mostra que as cotas existem e que aquele Pix não gera cotas de novo.</p>
+                      <div class="hj-fact">
+                        <strong>1 Pix = 1 emissão</strong>
+                        <span>o mesmo pagamento nunca vira cota duas vezes.</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <!-- ==================== 06 · RESGATAR ==================== -->
+                  <article class="hj-spread hj-spread--low" data-hj-step="5" data-hj-chapter-name="Parte 4 · Resgatar">
+                    <figure class="hj-plate">
+                      <div class="hj-plate__inner">
+                        <div class="hj-plate__glow" aria-hidden="true"></div>
+                        <img class="hj-phone hj-phone--shot" src="/landing/assets/app/06-resgatar.png" alt="Tela Resgatar do app" decoding="async">
+                      </div>
+                    </figure>
+
+                    <div class="hj-editorial">
+                      <span class="hj-eyebrow">Resgate</span>
+                      <h3 class="hj-headline">Para sacar, você lê antes de autorizar.</h3>
+                      <p class="hj-lead">O pedido vem escrito em português: quantas cotas, quanto em reais, para qual conta e até quando vale. Só depois do “Li e autorizo” o Pix volta para você.</p>
+                      <div class="hj-fact">
+                        <strong>Nada acontece</strong>
+                        <span>se você não confirmar. O pedido expira sozinho.</span>
+                      </div>
+                    </div>
+                  </article>
+
+                </div>
+              </div>
+
+              <footer class="hjourney__bottombar">
+                <div class="hjourney__progress" aria-hidden="true">
+                  <span class="hjourney__progress-track">
+                    <span class="hjourney__progress-fill"></span>
+                    <span class="hjourney__progress-dot"></span>
+                  </span>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3.75: WHAT WE DO (service cards + falling tag pile) ==================== -->
+      <section class="wwd" id="what-we-do" aria-labelledby="wwd-title" data-sc-act="flow" data-sc-drift="#040404">
+        <div class="wwd__inner">
+          <h2 class="wwd__title" id="wwd-title">Arquitetura simples e bem dividida</h2>
+
+          <div class="wwd__grid">
+            <article class="wwd-card">
+              <h3 class="wwd-card__title">App web</h3>
+              <p class="wwd-card__desc">Interface em React e Vite com login por código, passkeys e assinatura EIP-712 reais. Lê o contrato diretamente no navegador para conferir recibos e prova de lastro sem depender da API.</p>
+              <ul class="wwd-card__pile" aria-label="Tecnologias do app web">
+                <li class="wwd-tag wwd-tag--pearl" style="--x:30%;--b:-22px;--r:-3deg">React</li>
+                <li class="wwd-tag wwd-tag--green" style="--x:1%;--b:4px;--r:5deg">Vite</li>
+                <li class="wwd-tag wwd-tag--dark" style="--x:56%;--b:-14px;--r:33deg">WebAuthn</li>
+                <li class="wwd-tag wwd-tag--deep" style="--x:12%;--b:56px;--r:25deg">Login por código</li>
+                <li class="wwd-tag wwd-tag--dark" style="--x:58%;--b:52px;--r:30deg">Passkeys</li>
+                <li class="wwd-tag wwd-tag--deep" style="--x:47%;--b:122px;--r:-48deg">EIP-712</li>
+              </ul>
+            </article>
+
+            <article class="wwd-card">
+              <h3 class="wwd-card__title">API e Worker</h3>
+              <p class="wwd-card__desc">Node, Express e TypeScript com PostgreSQL para fila persistente e eventos. Worker real executa emissão, resgate e reconciliação com 75 testes passando — apenas o banco (Pix e custódia em reais) é simulado nesta demo.</p>
+              <ul class="wwd-card__pile" aria-label="Tecnologias do servidor">
+                <li class="wwd-tag wwd-tag--green" style="--x:18%;--b:-24px;--r:-2deg">Node</li>
+                <li class="wwd-tag wwd-tag--dark" style="--x:60%;--b:-20px;--r:3deg">Express</li>
+                <li class="wwd-tag wwd-tag--dark" style="--x:-4%;--b:10px;--r:-38deg">TypeScript</li>
+                <li class="wwd-tag wwd-tag--deep" style="--x:30%;--b:68px;--r:-34deg">PostgreSQL</li>
+                <li class="wwd-tag wwd-tag--pearl" style="--x:47%;--b:34px;--r:0deg">Fila e eventos</li>
+              </ul>
+            </article>
+
+            <article class="wwd-card">
+              <h3 class="wwd-card__title">Contrato CotaFundo</h3>
+              <p class="wwd-card__desc">Contrato ERC-20 real na Base Sepolia com transações conferíveis no explorador e 12 testes passando. Como roda em rede de teste, os tokens não têm valor financeiro nesta demo.</p>
+              <ul class="wwd-card__pile" aria-label="Detalhes do contrato">
+                <li class="wwd-tag wwd-tag--green" style="--x:40%;--b:-24px;--r:-2deg">ERC-20</li>
+                <li class="wwd-tag wwd-tag--pearl" style="--x:2%;--b:4px;--r:-15deg">Base Sepolia</li>
+                <li class="wwd-tag wwd-tag--dark" style="--x:58%;--b:28px;--r:27deg">Prova de lastro</li>
+                <li class="wwd-tag wwd-tag--deep" style="--x:22%;--b:84px;--r:8deg">Recibos</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== SECTION 5: FOOTER ==================== -->
+    <footer class="footer" id="footer" data-sc-act="flow" data-sc-drift="#040404">
+      <div class="footer__glow" aria-hidden="true"></div>
+      <div class="footer__intro">
+        <p class="footer__invitation">Pronto pro seu primeiro passo?</p>
+        <a href="#top" class="footer__wordmark" aria-label="Nexus Bank">Nexus Bank</a>
+      </div>
+
+      <div class="container">
+        <div class="footer__main" data-sc-in data-sc-stagger="85">
+          <!-- Center Mission -->
+          <div class="footer__center">
+            <p class="footer__mission">
+              Transformamos o Pix na porta de entrada para o primeiro investimento. Nossa ideia é redefinir a forma como os brasileiros entram no mercado de investimentos, tornando o acesso simples, transparente, e através do que você já usa no dia a dia.
+            </p>
+          </div>
+
+          <!-- Navigation Links -->
+          <ul class="footer__nav">
+            <li><a href="#top">Início</a></li>
+            <li><a href="/app/">Abrir o app</a></li><li><a href="/sobre/">Testes ao vivo</a></li>
+            <li><a href="#jornada">Como funciona</a></li>
+            <li><a href="#what-we-do">Arquitetura</a></li>
+            <li><a href="#features">Segurança</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__bottom">
+          <p>&copy; 2026 Nexus Bank. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="/landing/vendor/anime.umd.min.js"></script>
+  <script src="/landing/vendor/scrollcraft.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="/landing/vendor/aba-masks.js"></script>
+  <script src="/landing/script.js"></script>
+</body>
 </html>

@@ -23,8 +23,9 @@ function lerToken() {
   }
 }
 
-export function definirToken(t: string | null) {
+export function definirToken(t: string | null, persistir = true) {
   token = t;
+  if (!persistir) return;
   try {
     if (t) sessionStorage.setItem("sessao", t);
     else sessionStorage.removeItem("sessao");

@@ -102,7 +102,7 @@ export function App() {
   }, [fase, carregarCarteira]);
 
   const limparQueryPublica = () => {
-    if (location.search) history.replaceState(null, "", "/");
+    if (location.search) history.replaceState(null, "", location.pathname);
   };
 
   const sairDaConta = () => {
