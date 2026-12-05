@@ -44,6 +44,7 @@
               <a href="#how-it-works" class="navbar__link">Recursos</a>
               <a href="#features" class="navbar__link">Segurança</a>
               <a href="#what-we-do" class="navbar__link">Arquitetura</a>
+              <a href="#testes" class="navbar__link">Testes</a>
             </nav>
 
             <div class="navbar__actions">
@@ -62,6 +63,7 @@
             <a href="#how-it-works" class="mobile-menu__link">Recursos</a>
             <a href="#features" class="mobile-menu__link">Segurança</a>
             <a href="#what-we-do" class="mobile-menu__link">Arquitetura</a>
+            <a href="#testes" class="mobile-menu__link">Testes</a>
           </div>
         </header>
 
@@ -449,6 +451,82 @@
         </div>
       </section>
 
+      <!-- ==================== SECTION 3.9: TESTES (guia + cenários que rodam na própria página) ==================== -->
+      <section class="testes" id="testes" aria-labelledby="testes-title" data-sc-act="flow" data-sc-drift="#040404">
+        <div class="container">
+          <div class="testes__cabeca">
+            <h2 class="section-title section-title--center" id="testes-title">
+              <span class="title-bright">Teste as proteções</span>
+              <span class="title-muted">aqui mesmo.</span>
+            </h2>
+            <p class="path-section__subtitle">
+              Os mesmos cenários dos Bastidores do app, rodando no seu navegador. Sem login e sem sair desta página: cada teste usa um Pix fictício só dele e não mexe na sua carteira, no extrato do app, na API ou na blockchain.
+            </p>
+          </div>
+
+          <div class="testes__abas" role="tablist" aria-label="Seção de testes">
+            <button type="button" class="testes__aba" role="tab" id="testes-aba-guia" aria-controls="testes-painel-guia" aria-selected="true">Guia e testes</button>
+            <button type="button" class="testes__aba" role="tab" id="testes-aba-como" aria-controls="testes-painel-como" aria-selected="false" tabindex="-1">Como a simulação funciona</button>
+          </div>
+
+          <!-- Aba 1: guia visual com prints reais + cards dos cenários -->
+          <div class="testes__painel" role="tabpanel" id="testes-painel-guia" aria-labelledby="testes-aba-guia">
+            <p class="testes__intro">No app, os testes ficam em <strong>Bastidores</strong>. É só seguir dois toques:</p>
+
+            <div class="tguia">
+              <figure class="tguia__passo">
+                <div class="tguia__tela">
+                  <img src="/landing/assets/testes/guia-01-inicio.jpg" width="780" height="1688" loading="lazy" decoding="async"
+                       alt="Tela inicial do app Nexus Bank, com saldo, cotas compradas e histórico. A engrenagem de Configurações, no canto superior direito, está circulada.">
+                  <span class="tguia__circulo" style="--x:88.7%;--y:9.7%;--d:15%" aria-hidden="true"></span>
+                  <span class="tguia__etiqueta tguia__etiqueta--abaixo" style="--x:88.7%;--y:15%" aria-hidden="true">Toque aqui</span>
+                </div>
+                <figcaption><span class="tguia__n">1</span><span>Na tela inicial, toque na <strong>engrenagem</strong> (Configurações), no canto superior direito.</span></figcaption>
+              </figure>
+
+              <figure class="tguia__passo">
+                <div class="tguia__tela">
+                  <img src="/landing/assets/testes/guia-02-configuracoes.jpg" width="780" height="1688" loading="lazy" decoding="async"
+                       alt="Tela Configurações do app aberta. Na parte Auditoria, a opção Bastidores, com a indicação Testes ao vivo, está destacada.">
+                  <span class="tguia__realce" style="--x:4.6%;--y:62.3%;--w:90.8%;--h:6.4%" aria-hidden="true"></span>
+                  <span class="tguia__etiqueta tguia__etiqueta--acima" style="--x:64%;--y:61.4%" aria-hidden="true">Toque em Bastidores</span>
+                </div>
+                <figcaption><span class="tguia__n">2</span><span>Em <strong>Configurações</strong>, na parte Auditoria, toque em <strong>Bastidores</strong> (Testes ao vivo).</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="testes__acao">
+              <a class="btn btn--primary btn--hero" href="#testes-cenarios">Ver testes individuais</a>
+            </div>
+
+            <div class="testes__cenarios" id="testes-cenarios">
+              <h3 class="testes__subtitulo">Testes individuais</h3>
+              <p class="testes__intro">Cada card roda um cenário do zero, só dele. Repetir um teste substitui apenas o resultado daquele card.</p>
+              <div class="testes__lista" id="testes-lista"></div>
+              <noscript><p class="testes__intro">Ative o JavaScript para executar os testes nesta página.</p></noscript>
+            </div>
+          </div>
+
+          <!-- Aba 2: o que a simulação faz e o que ela não toca -->
+          <div class="testes__painel" role="tabpanel" id="testes-painel-como" aria-labelledby="testes-aba-como" hidden>
+            <div class="testes__como">
+              <article class="tcomo">
+                <h3>O que roda de verdade</h3>
+                <p>Os avisos fictícios são assinados com HMAC-SHA256. A simulação reproduz as checagens de assinatura, janela de 5 minutos, id de evento único, trava da cobrança, valor e prazo. O contrato simulado impede uma segunda emissão para o mesmo Pix. O resultado valida este modelo local, não o servidor ou o contrato reais.</p>
+              </article>
+              <article class="tcomo">
+                <h3>O que fica isolado</h3>
+                <p>Cada execução cria um banco, um servidor e um contrato novos, só na memória desta aba. Nada é enviado para a API, nada fica salvo no navegador e a blockchain não é tocada. Ao repetir, tudo começa do zero.</p>
+              </article>
+              <article class="tcomo">
+                <h3>O que muda no app</h3>
+                <p>Nos Bastidores do app, quando a API está conectada, os cenários criam uma cobrança Pix simulada de R$ 10 na conta de demonstração. Quando há emissão, ela ocorre na Base Sepolia, uma rede de teste. Não há pagamento de verdade.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- ==================== SECTION 5: FOOTER ==================== -->
@@ -492,5 +570,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="/landing/vendor/aba-masks.js"></script>
   <script src="/landing/script.js"></script>
+  <script type="module" src="/src/landing/testes.ts"></script>
 </body>
 </html>
