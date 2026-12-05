@@ -1,6 +1,6 @@
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from "react";
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
-import { api, definirToken, ErroApi } from "../api";
+import { api, definirToken, ErroApi, TEMPO_MAXIMO_DEMO_MS } from "../api";
 import { jornada } from "../jornada";
 import { Aviso } from "../componentes/Aviso";
 import { IlustracaoVerificado } from "../componentes/IlustracaoVerificado";
@@ -140,12 +140,24 @@ export function PainelLogin({
     });
   };
 
+  const [esperandoDemo, setEsperandoDemo] = useState(false);
+  const [demoLenta, setDemoLenta] = useState(false);
+
   const entrarSemConta = () => {
     jornada.iniciar();
+    setEsperandoDemo(true);
+    // depois de 3 s sem resposta, avisa que está esperando e o que acontece se o servidor não vier
+    const lento = setTimeout(() => setDemoLenta(true), 3_000);
     tentar(async () => {
-      const r = await api.entrarDemo();
-      definirToken(r.token);
-      aoEntrarBiometria();
+      try {
+        const r = await api.entrarDemo();
+        definirToken(r.token);
+        aoEntrarBiometria();
+      } finally {
+        clearTimeout(lento);
+        setEsperandoDemo(false);
+        setDemoLenta(false);
+      }
     });
   };
 
@@ -231,9 +243,16 @@ export function PainelLogin({
         style={{ "--i": 5 } as CSSProperties}
         onClick={entrarSemConta}
         disabled={ocupado}
+        aria-busy={esperandoDemo}
       >
-        Entrar sem conta
+        {esperandoDemo ? "Conectando ao servidor…" : "Entrar sem conta"}
       </button>
+      {demoLenta && (
+        <p className="demo-espera" role="status" style={{ "--i": 6 } as CSSProperties}>
+          O servidor está demorando. Se não responder em até {Math.round(TEMPO_MAXIMO_DEMO_MS / 1000)} segundos, abrimos
+          uma demo simulada neste navegador, sem registro na blockchain.
+        </p>
+      )}
     </div>
   );
 }

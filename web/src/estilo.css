@@ -82,6 +82,8 @@ body {
   height: 100%;
   border-radius: 46px;
   overflow: hidden;
+  /* clip: a tela não é rolável; sem isto, foco/scrollIntoView rolavam o .screen e escondiam a barra de status */
+  overflow: clip;
   background:
     radial-gradient(70% 45% at 30% 0%, rgba(120, 140, 120, 0.3) 0%, rgba(0, 0, 0, 0) 70%),
     radial-gradient(60% 40% at 55% 40%, rgba(60, 240, 106, 0.1) 0%, rgba(0, 0, 0, 0) 70%),
@@ -4004,4 +4006,79 @@ body {
   .abertura-linha > span {
     animation-duration: 0.01ms;
   }
+}
+
+/* ---------- Demo simulada no navegador (servidor não respondeu) ---------- */
+.demo-espera {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+.demo-local {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22; /* acima de todas as telas, inclusive Investir e Resgatar */
+  /* recolhida: pílula estreita entre a barra de status e o topo das telas (não cobre título nem engrenagem) */
+  width: max-content;
+  max-width: calc(100% - 28px);
+  border-radius: 14px;
+  background: #fefce8;
+  border: 1px solid #fde68a;
+  color: #713f12;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.demo-local.aberto {
+  width: calc(100% - 28px);
+  max-width: 340px;
+}
+.demo-local-topo {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 11px;
+  cursor: pointer;
+}
+.demo-local-topo:focus-visible {
+  outline: 2px solid #a16207;
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.demo-local-topo span:not(.demo-local-ponto):not(.demo-local-mais) {
+  opacity: 0.85;
+}
+.demo-local-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ca8a04;
+  flex: none;
+}
+.demo-local-mais {
+  margin-left: auto;
+  font-weight: 700;
+}
+.demo-local-corpo {
+  padding: 0 12px 10px;
+}
+.demo-local-corpo p {
+  margin: 0 0 8px;
+}
+.demo-local-acao {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.demo-local-acao:focus-visible {
+  outline: 2px solid #a16207;
+  outline-offset: 2px;
 }

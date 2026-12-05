@@ -2,6 +2,8 @@ import type { Carteira, Cenario, Cobranca, LinhaDoTempo, Movimento, Resgate, Tra
 import { ErroApi } from "./api";
 
 export const TOKEN_TESTE_LOCAL = "__DEMO_LOCAL__";
+/** Rótulo honesto: nada desta demo vai para a Base Sepolia. */
+export const REDE_LOCAL = "simulação no navegador (sem blockchain)";
 
 const CHAVE_STORAGE = "glina_modo_teste_local_v1";
 const VALOR_COTA = 1000; // R$ 10,00
@@ -48,7 +50,7 @@ function criarEstadoInicial(): EstadoLocal {
     const valor = item.cotas * VALOR_COTA;
     const iniciadoMs = agora - item.diasAtras * 24 * 60 * 60 * 1000;
     const confirmadoMs = iniciadoMs + 4_200;
-    const txHash = `0x${hexAleatorio(32)}`;
+    const txHash = null; // demo local: não existe transação na rede, então não inventamos hash
     totalCotas += item.cotas;
     totalCentavos += valor;
 
@@ -82,7 +84,7 @@ function criarEstadoInicial(): EstadoLocal {
         valor_centavos: valor,
         cotas: item.cotas,
         estado: "EMISSAO_CONFIRMADA",
-        rede: "base-sepolia (teste local)",
+        rede: REDE_LOCAL,
         tx_hash: txHash,
         comprovante_url: null,
       },
@@ -190,7 +192,7 @@ export const modoTesteLocal = {
     const e = carregar();
     return {
       em: new Date().toISOString(),
-      rede: "base-sepolia (modo teste local)",
+      rede: REDE_LOCAL,
       contrato: null,
       valor_cota_centavos: VALOR_COTA,
       registro: {
@@ -205,7 +207,7 @@ export const modoTesteLocal = {
         entradas_centavos: e.entradasCentavos,
         saidas_centavos: e.saidasCentavos,
         resgates_a_pagar_centavos: 0,
-        aviso: "Modo de testes local (sem servidor conectado).",
+        aviso: "Demo simulada no navegador: o servidor não respondeu. Saldo e cotas são fictícios e nada foi lido da rede.",
       },
     };
   },
@@ -328,7 +330,7 @@ export const modoTesteLocal = {
 
     // normal, duplicado, rajada → 1 emissão confirmada
     const totalEnvios = cenario === "rajada" ? 10 : cenario === "duplicado" ? 2 : 1;
-    const txHash = `0x${hexAleatorio(32)}`;
+    const txHash = null; // demo local: não existe transação na rede, então não inventamos hash
     const confirmadoEm = new Date().toISOString();
     const duracao = Math.max(600, ms());
 
@@ -343,7 +345,7 @@ export const modoTesteLocal = {
       valor_centavos: cob.valor_centavos,
       cotas: cob.cotas,
       estado: "EMISSAO_CONFIRMADA",
-      rede: "base-sepolia (teste local)",
+      rede: REDE_LOCAL,
       tx_hash: txHash,
       comprovante_url: null,
     };
@@ -425,7 +427,7 @@ export const modoTesteLocal = {
       throw new ErroApi(400, "SALDO_INSUFICIENTE", "Saldo insuficiente para concluir o resgate.");
     }
 
-    const txHash = `0x${hexAleatorio(32)}`;
+    const txHash = null; // demo local: não existe transação na rede, então não inventamos hash
     e.cotas -= res.cotas;
     e.cotasResgatadas += res.cotas;
     e.usadoResHoje += res.valor_centavos;
@@ -437,21 +439,21 @@ export const modoTesteLocal = {
     res.pagamento = {
       estado: "PAGA_SIMULADA",
       valor_centavos: res.valor_centavos,
-      aviso: "Verificado no modo de testes local.",
+      aviso: "Pagamento simulado no navegador. Nenhuma conferência na rede foi feita.",
       verificacoes: [
-        { regra: "Assinatura do titular", ok: true, detalhe: "Confirmada pela carteira de teste" },
-        { regra: "Saldo de cotas", ok: true, detalhe: `${res.cotas} cotas queimadas` },
-        { regra: "Saldo em custódia", ok: true, detalhe: "Lastro conferido" },
+        { regra: "Autorização em português", ok: true, detalhe: "Lida e confirmada na tela (sem assinatura na rede)" },
+        { regra: "Saldo de cotas", ok: true, detalhe: `${res.cotas} ${res.cotas === 1 ? "cota baixada" : "cotas baixadas"} do saldo simulado` },
+        { regra: "Saldo em custódia", ok: true, detalhe: "Custódia simulada no navegador" },
       ],
     };
     res.recibo = {
       id_resgate: res.id,
       cotas: res.cotas,
       valor_centavos: res.valor_centavos,
-      rede: "base-sepolia (teste local)",
+      rede: REDE_LOCAL,
       tx_hash: txHash,
       comprovante_url: null,
-      aviso: "Comprovante do modo de testes local.",
+      aviso: "Comprovante simulado: não há transação na blockchain para conferir.",
     };
 
     e.historico.unshift({

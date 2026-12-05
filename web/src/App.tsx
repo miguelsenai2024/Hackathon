@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type Carteira, definirToken, ErroApi, type Movimento, temSessao } from "./api";
+import { api, type Carteira, definirToken, emModoLocal, ErroApi, type Movimento, temSessao } from "./api";
+import { AvisoDemoLocal } from "./componentes/AvisoDemoLocal";
 import { jornada } from "./jornada";
 import { BarraStatus } from "./componentes/BarraStatus";
 import { Hero3D } from "./componentes/Hero3D";
@@ -336,6 +337,8 @@ export function App() {
         {abertura !== "fim" && (
           <Abertura aoSair={() => setAbertura("saindo")} aoTerminar={() => setAbertura("fim")} />
         )}
+
+        {fase === "dash" && emModoLocal() && <AvisoDemoLocal aoTentarServidor={sairDaConta} />}
 
         <div className="home-indicator" aria-hidden="true" />
       </div>

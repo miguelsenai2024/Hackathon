@@ -36,6 +36,13 @@ export function definirToken(t: string | null, persistir = true) {
 
 export const temSessao = () => token !== null;
 const ehTesteLocal = () => token === TOKEN_TESTE_LOCAL;
+/** true quando a sessão é a demo simulada no navegador (sem servidor e sem blockchain). */
+export const emModoLocal = ehTesteLocal;
+
+/** Tempo máximo de espera de qualquer chamada. Sem isso, um servidor que não responde deixa a tela girando. */
+const TEMPO_MAXIMO_MS = 25_000;
+/** "Entrar sem conta" espera menos: depois disso abre a demo local, avisando que é simulada. */
+export const TEMPO_MAXIMO_DEMO_MS = 10_000;
 
 /**
  * Acorda a API e o banco (plano gratuito dorme quando ninguém usa) enquanto a pessoa lê a tela inicial.
@@ -45,8 +52,20 @@ export function aquecer() {
   fetch(BASE + "/ping").catch(() => {});
 }
 
-async function chamar<T>(metodo: "GET" | "POST", caminho: string, corpo?: unknown): Promise<T> {
+async function chamar<T>(
+  metodo: "GET" | "POST",
+  caminho: string,
+  corpo?: unknown,
+  tempoMaximoMs = TEMPO_MAXIMO_MS,
+): Promise<T> {
+  const controle = new AbortController();
+  let esgotou = false;
+  const relogio = setTimeout(() => {
+    esgotou = true;
+    controle.abort();
+  }, tempoMaximoMs);
   let r: Response;
+  let texto: string;
   try {
     r = await fetch(BASE + caminho, {
       method: metodo,
@@ -55,16 +74,42 @@ async function chamar<T>(metodo: "GET" | "POST", caminho: string, corpo?: unknow
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+      signal: controle.signal,
     });
+    // O corpo também pode travar ou ser cortado depois do 200: a leitura fica dentro do mesmo tempo máximo
+    // e uma falha aqui (abort ou conexão caída) vai para o catch abaixo, em vez de virar um objeto vazio.
+    texto = await r.text();
   } catch {
+    if (esgotou) {
+      throw new ErroApi(0, "TEMPO_ESGOTADO", "O servidor demorou demais para responder. Tente de novo em instantes.");
+    }
     throw new ErroApi(0, "SEM_CONEXAO", "Não conseguimos falar com o servidor. Confira sua internet e tente de novo.");
+  } finally {
+    clearTimeout(relogio);
   }
-  const dados = await r.json().catch(() => ({}));
+  let dados: any;
+  try {
+    dados = texto ? JSON.parse(texto) : {};
+  } catch {
+    dados = null;
+  }
   if (!r.ok) {
     if (r.status === 401) definirToken(null);
-    throw new ErroApi(r.status, dados.erro ?? "ERRO", dados.mensagem ?? "Algo deu errado. Tente de novo.");
+    throw new ErroApi(r.status, dados?.erro ?? "ERRO", dados?.mensagem ?? "Algo deu errado. Tente de novo.");
+  }
+  // 200 com corpo que não é JSON de objeto (cortado, HTML de proxy etc.) não é sucesso
+  if (!dados || typeof dados !== "object") {
+    throw new ErroApi(r.status, "RESPOSTA_INVALIDA", "O servidor respondeu de um jeito inesperado. Tente de novo em instantes.");
   }
   return dados as T;
+}
+
+/** Login só vale com um token de verdade. Sem isso, nada de abrir a carteira. */
+function exigirToken<R extends { token?: unknown }>(r: R): R & { token: string } {
+  if (typeof r.token !== "string" || r.token.length === 0) {
+    throw new ErroApi(0, "RESPOSTA_INVALIDA", "O servidor não confirmou o seu acesso. Tente de novo em instantes.");
+  }
+  return r as R & { token: string };
 }
 
 // ---------------------------------------------------------------- tipos
@@ -185,20 +230,33 @@ export const api = {
   pedirCodigo: (email: string) =>
     chamar<{ desafio_id: string; mensagem: string; codigo_demo?: string }>("POST", "/login", { email }),
   verificarCodigo: (desafio_id: string, codigo: string) =>
-    chamar<{ token: string; novo: boolean }>("POST", "/login/verificar", { desafio_id, codigo }),
-  entrarDemo: async () => {
+    chamar<{ token: string; novo: boolean }>("POST", "/login/verificar", { desafio_id, codigo }).then(exigirToken),
+  /**
+   * "Entrar sem conta": tenta o servidor por até TEMPO_MAXIMO_DEMO_MS. Se ele não responder, estiver fora do ar
+   * ou devolver erro de servidor, abre a demo simulada no navegador (local: true), que não grava nada na rede.
+   * Erros de pedido (ex.: 429, muitas tentativas) continuam aparecendo para a pessoa.
+   */
+  entrarDemo: async (): Promise<{ token: string; novo: boolean; local: boolean }> => {
     try {
-      return await chamar<{ token: string; novo: boolean }>("POST", "/login/demo", {});
+      const r = exigirToken(
+        await chamar<{ token: string; novo: boolean }>("POST", "/login/demo", {}, TEMPO_MAXIMO_DEMO_MS),
+      );
+      return { ...r, local: false };
     } catch (e) {
-      if (e instanceof ErroApi && (e.codigo === "SEM_CONEXAO" || e.http === 404)) {
-        return modoTesteLocal.iniciar();
-      }
+      const caiu =
+        e instanceof ErroApi &&
+        (e.codigo === "SEM_CONEXAO" ||
+          e.codigo === "TEMPO_ESGOTADO" ||
+          e.codigo === "RESPOSTA_INVALIDA" ||
+          e.http === 404 ||
+          e.http >= 500);
+      if (caiu) return { ...modoTesteLocal.iniciar(), local: true };
       throw e;
     }
   },
   opcoesLoginPasskey: () => chamar<{ desafio_id: string; opcoes: any }>("POST", "/login/passkey/opcoes", {}),
   entrarComPasskey: (desafio_id: string, resposta: unknown) =>
-    chamar<{ token: string }>("POST", "/login/passkey/verificar", { desafio_id, resposta }),
+    chamar<{ token: string }>("POST", "/login/passkey/verificar", { desafio_id, resposta }).then(exigirToken),
   opcoesCadastroPasskey: () => {
     if (ehTesteLocal()) {
       return Promise.reject(

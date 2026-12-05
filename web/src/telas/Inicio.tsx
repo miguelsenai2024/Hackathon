@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
-import { api, type Carteira, type Cobranca, ErroApi, type Movimento, type Resgate } from "../api";
+import { api, type Carteira, type Cobranca, emModoLocal, ErroApi, type Movimento, type Resgate } from "../api";
 import { brl, cotasTxt, encurtar, segundos } from "../formato";
 import { linkContrato, linkTx, linkVerificacao, REDE } from "../rede";
 import { Aviso } from "../componentes/Aviso";
@@ -574,7 +574,9 @@ export function ModalDetalheMovimento({
             <small>
               {txHash
                 ? `Hash ${encurtar(txHash, 8, 6)} gravado de forma imutável.`
-                : "Operação registrada na conta de custódia do Fundo Glina Demo."}
+                : emModoLocal()
+                  ? "Demo simulada no navegador: nada foi gravado na blockchain."
+                  : "Operação registrada na conta de custódia do Fundo Glina Demo."}
             </small>
           </div>
           {qrUrl && (
@@ -584,6 +586,7 @@ export function ModalDetalheMovimento({
           )}
         </div>
 
+        {!emModoLocal() && (
         <div className="tx-chain-caption">
           <span>Contrato {encurtar(REDE.contrato, 8, 6)} · {REDE.nome}</span>
           {comprovanteUrl ? (
@@ -596,6 +599,7 @@ export function ModalDetalheMovimento({
             </a>
           )}
         </div>
+        )}
       </div>
     </div>
   );

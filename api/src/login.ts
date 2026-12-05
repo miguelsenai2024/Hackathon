@@ -1,5 +1,4 @@
 import { createHmac, randomInt, randomUUID } from "node:crypto";
-import { TRAVA_CARTEIRA, paymentIdDe } from "./chain.ts";
 import { registrar } from "./eventos.ts";
 import { type Ctx, ErroNegocio, entrarComEmail, valorCotaVigente } from "./pagamentos.ts";
 
@@ -102,8 +101,8 @@ const HISTORICO_INICIAL_TESTE = [
 
 /**
  * Entra numa conta de demonstração pronta, sem precisar de e-mail ou código.
- * Na primeira vez, popula um histórico realista de cotas investidas (com emissão real na rede)
- * para que a pessoa possa explorar histórico, detalhes, resgate e novos investimentos imediatamente.
+ * Na primeira vez, agenda um histórico de cotas investidas. As emissões vão para a outbox e o worker
+ * as registra na rede como qualquer Pix aceito; o login não espera a rede responder.
  */
 export async function entrarModoTeste(ctx: Ctx) {
   const sessao = await entrarComEmail(ctx, EMAIL_VISITANTE);
@@ -133,42 +132,32 @@ export async function entrarModoTeste(ctx: Ctx) {
       const valorCentavos = item.cotas * valorCota;
       const iniciadoEm = new Date(baseAgora - item.diasAtras * 24 * 60 * 60 * 1000);
       const pagoEm = new Date(iniciadoEm.getTime() + 4_000);
-      const confirmadoEm = new Date(iniciadoEm.getTime() + 8_500);
       const venceEm = new Date(iniciadoEm.getTime() + ctx.config.validadeCobrancaS * 1000);
 
-      const paymentId = paymentIdDe(txid);
-      let txHash: string | null = null;
-
-      if (await ctx.rede.jaEmitido(paymentId)) {
-        txHash = await ctx.rede.hashDaEmissao(paymentId);
-      } else {
-        const tx = await ctx.db.comTrava(TRAVA_CARTEIRA, async () => {
-          const preparada = await ctx.rede.prepararEmissao(paymentId, u.carteira, item.cotas);
-          await ctx.rede.transmitir(preparada);
-          return preparada;
-        });
-        await ctx.rede.aguardar(tx.hash, 30_000);
-        txHash = tx.hash;
-      }
-
-      await ctx.db.query(
-        `INSERT INTO cobrancas
-           (txid, usuario_id, valor_centavos, cotas, estado, vence_em, iniciado_em, pago_em, confirmado_em, tx_hash, atualizado_em)
-         VALUES ($1, $2, $3, $4, 'EMISSAO_CONFIRMADA', $5, $6, $7, $8, $9, $8)
-         ON CONFLICT (txid) DO NOTHING`,
-        [txid, u.id, valorCentavos, item.cotas, venceEm, iniciadoEm, pagoEm, confirmadoEm, txHash],
-      );
-
-      await ctx.db.query(
-        `INSERT INTO custodia_movimentos (tipo, ref, valor_centavos, criado_em)
-         VALUES ('ENTRADA_PIX', $1, $2, $3)
-         ON CONFLICT (tipo, ref) DO NOTHING`,
-        [txid, valorCentavos, pagoEm],
-      );
-
-      await registrar(ctx, txid, "EMISSAO_CONFIRMADA", { tx_hash: txHash, cotas: item.cotas, demo: true });
+      // Mesmo caminho de um Pix aceito: pagamento + tarefa de emissão + entrada na custódia, juntos ou nada.
+      // A emissão na rede fica com o worker (reconciliação, novas tentativas, trava da carteira), então este
+      // login responde na hora mesmo com a testnet lenta, fora do ar ou sem gás. Antes, a resposta esperava
+      // até 3 emissões de 30 s cada e marcava "confirmada" sem conferir o resultado da rede.
+      await ctx.db.tx(async (t) => {
+        const ins = await t.query(
+          `INSERT INTO cobrancas
+             (txid, usuario_id, valor_centavos, cotas, estado, vence_em, iniciado_em, pago_em, atualizado_em)
+           VALUES ($1, $2, $3, $4, 'PAGAMENTO_CONFIRMADO', $5, $6, $7, $7)
+           ON CONFLICT (txid) DO NOTHING`,
+          [txid, u.id, valorCentavos, item.cotas, venceEm, iniciadoEm, pagoEm],
+        );
+        if (ins.rowCount === 0) return;
+        await t.query("INSERT INTO outbox (txid) VALUES ($1) ON CONFLICT (txid) DO NOTHING", [txid]);
+        await t.query(
+          `INSERT INTO custodia_movimentos (tipo, ref, valor_centavos, criado_em)
+           VALUES ('ENTRADA_PIX', $1, $2, $3)
+           ON CONFLICT (tipo, ref) DO NOTHING`,
+          [txid, valorCentavos, pagoEm],
+        );
+      });
+      await registrar(ctx, txid, "HISTORICO_DEMO_AGENDADO", { cotas: item.cotas, demo: true });
     }
   });
-
+  ctx.acordarWorker?.();
   return sessao;
 }

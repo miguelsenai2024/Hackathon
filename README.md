@@ -2,7 +2,7 @@
 
 **Hacklab Glina 2026 · Desafio 08 · Do Pix à cota em 60 segundos**
 
-O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro investimento. A pessoa entra pelo e-mail, simula um Pix de **R$ 10 por cota** e acompanha a emissão até receber um comprovante verificável na Base Sepolia. A carteira é criada em segundo plano. Para resgatar, a pessoa lê e confirma uma autorização em português.
+O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro investimento. A pessoa pode entrar sem conta na demo ou usar o login por e-mail, simula um Pix de **R$ 10 por cota** e acompanha a emissão até receber um comprovante verificável na Base Sepolia. A carteira é criada em segundo plano. Para resgatar, a pessoa lê e confirma uma autorização em português.
 
 **[Abrir a plataforma](https://cota-em-60s.vercel.app/)** · **[Abrir o app](https://cota-em-60s.vercel.app/app/)** · **[Assistir ao pitch](https://youtu.be/mzi2dn5prMA)** · **[Conferir um recibo](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf)** · **[Ver a prova de lastro](https://cota-em-60s.vercel.app/app/?lastro=1)** · **[Ver o código no GitHub](https://github.com/miguelsenai2024/Hackathon)** <!-- segredo-publico-de-teste -->
 
@@ -33,13 +33,17 @@ O público prioritário é quem já usa Pix e quer entender o primeiro investime
 
 ## Experimente a demo
 
-1. Abra a [plataforma](https://cota-em-60s.vercel.app/). A página inicial apresenta o produto. O [tour e os testes de segurança ao vivo](https://cota-em-60s.vercel.app/sobre/) continuam disponíveis separadamente. Clique em **Abrir o app**, depois em **Começar agora** e informe um e-mail fictício exclusivo para o seu teste, como `banca-nexus-01@example.com`. A tela mostra o código de seis dígitos da demo. [Abrir o app](https://cota-em-60s.vercel.app/app/).
+1. Abra o [app](https://cota-em-60s.vercel.app/app/) e selecione **Entrar sem conta**. Se aparecer a tela de boas-vindas, clique primeiro em **Começar agora**. Não precisa cadastrar e-mail nem usar dados pessoais.
 2. Escolha **Investir**, selecione **R$ 10** e clique em **Continuar** para gerar o Pix. Use **Pagar no app do banco (demo)** e acompanhe o cronômetro até a confirmação.
-3. Abra o investimento no **Extrato** para ver o comprovante. Use a opção de verificar o recibo ou abra a transação no explorador.
+3. Abra o investimento no **Extrato** para ver o comprovante. Se houver registro na Base Sepolia, use a opção de verificar o recibo ou abra a transação no explorador. Na demo local, o comprovante é apenas simulado.
 4. Em **Resgatar**, selecione uma cota, leia a autorização e confirme. Depois, confira no extrato o resgate e o pagamento simulado.
 5. Na engrenagem **Configurações**, abra **Bastidores** para acompanhar os cenários de teste e **Transparência** para conferir a prova de lastro. Em dispositivo compatível, você também pode cadastrar uma passkey para os próximos acessos.
 
-**Disponibilidade da demo em 03/12/2026.** A interface, a API e a consulta pública de transparência responderam. O saldo da carteira de teste estava abaixo do limite padrão de gás para novas operações. Se a compra ou o resgate estiverem indisponíveis, confira o recibo já registrado ou reproduza a jornada local. [Recibo de teste](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf) · [Rodar localmente](#rodar-localmente) · [Estado da API](https://cota-em-60s-api.onrender.com/saude). <!-- segredo-publico-de-teste -->
+**Se o servidor não responder:** o **Entrar sem conta** espera até 10 segundos. Depois disso, abre a demo simulada no navegador com a faixa "Demo simulada · sem registro na blockchain" no topo da tela.
+
+**Se a testnet falhar:** use o [recibo de exemplo](https://cota-em-60s.vercel.app/app/?verificar=qVo1e4XrcOdDCJWt0ndIGkmJ5XbTRXF2&tx=0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf) para conferir uma emissão já registrada na Base Sepolia. No **modo de teste local**, a jornada acontece só no navegador: o recibo é simulado e não há nova transação na blockchain. Nenhum pagamento é real. [Rodar localmente](#rodar-localmente) · [Estado da API](https://cota-em-60s-api.onrender.com/saude). <!-- segredo-publico-de-teste -->
+
+O [tour e os testes de segurança](https://cota-em-60s.vercel.app/sobre/) ficam em uma página separada.
 
 ## Como funciona
 
@@ -52,6 +56,7 @@ O público prioritário é quem já usa Pix e quer entender o primeiro investime
 
 | Evidência | O que demonstra |
 | --- | --- |
+| **14 s em um teste da equipe em 05/12/2026** | Acesso sem conta, Pix simulado, recebimento da cota e abertura do recibo na demo. É uma medição pontual, não uma garantia de tempo. |
 | **Cerca de 14 s** em uma tomada gravada em 02/12/2026 | Do envio do pedido de código no login até a confirmação da cota no cronômetro. A tomada usou a aplicação local conectada à Base Sepolia e Pix simulado. O tempo varia com a rede e o ritmo de uso. |
 | **1 CGLD emitida na Base Sepolia** | Transação de 02/12/2026 confirmada no bloco **66297575**. O explorador permite conferir a emissão da cota de teste. [Ver transação no Blockscout](https://base-sepolia.blockscout.com/tx/0x88a266a41a9d5f92cc6b626a5b33b09d8f289a049c65a935b3cee70bed083bbf). <!-- segredo-publico-de-teste --> |
 | **4 CGLD resgatadas na Base Sepolia** | A queima registrada em 27/11/2026 pertence a um teste anterior ao pitch. O pagamento em reais foi simulado. [Ver transação no Blockscout](https://base-sepolia.blockscout.com/tx/0x8e95eaec30fa67a0aa5895cf992d63986d49c7ac8d1c0c4c1e0824456e5c11af). <!-- segredo-publico-de-teste --> |
@@ -73,7 +78,11 @@ flowchart LR
 | [`web/`](web/) | Login, investimento, resgate, extrato, recibo e telas de auditoria. React, Vite e SimpleWebAuthn. |
 | [`api/`](api/) | Sessões, simulador Pix, worker, reconciliação, custódia simulada e verificação de resgates. Node.js, Express, PostgreSQL/PGlite e ethers. |
 | [`contracts/`](contracts/) | Contrato ERC-20 de demonstração. Solidity, OpenZeppelin e Hardhat. |
-| [`docs/`](docs/) | Pesquisa de impacto e referências. |
+| [`docs/`](docs/) | Pesquisa de impacto, referências e a [revisão do nível difícil](docs/nivel-dificil-e-carteira.md). |
+| [`reference/`](reference/) | Referência visual usada no desenvolvimento. Não faz parte do build. |
+| [`scripts/`](scripts/) | Ferramentas de manutenção, como a verificação de segredos antes do commit. |
+
+O build da web é gerado em `web/dist/`. As saídas e o cache do Hardhat são gerados em `contracts/artifacts/` e `contracts/cache/`. Essas pastas não entram no Git.
 
 A confirmação no banco e o registro on-chain ocorrem em etapas. A API registra a confirmação e agenda a emissão no banco. O worker acompanha a transação separadamente e reconcilia o resultado em caso de falha.
 
@@ -117,14 +126,16 @@ npm --prefix web ci
 npm --prefix web run build
 ```
 
-| Verificação | O que cobre | Resultado em 03/12/2026 |
+| Verificação | O que cobre | Resultado em 05/12/2026 |
 | --- | --- | --- |
-| [API](api/test/) | Investimento, resgate, passkeys, avisos repetidos, reconciliação, devoluções, custódia e limites. | **75 passaram** |
+| [API](api/test/) | Investimento, resgate, passkeys, avisos repetidos, reconciliação, devoluções, custódia, limites e acesso sem conta com a rede fora do ar. | **78 passaram** |
 | [Contrato](contracts/test/) | Emissão, duplicidade, assinatura de resgate, validade e permissões. | **12 passaram** |
-| Tipos da API e build da web | Checagem TypeScript e compilação do front-end. | **Ambos passaram** |
-| Jornada local via HTTP | Login, Pix simulado de R$ 10, emissão de 1 cota, recibo e resgate com pagamento simulado. O saldo voltou a zero. | **Passou** |
+| Tipos da API e da web, build da web | Checagem TypeScript e compilação do front-end. | **Passaram** |
+| Jornada local via HTTP, rede simulada | Acesso sem conta, Pix simulado de R$ 10 com aviso repetido (1 emissão), recibo, resgate com 8 checagens antes do pagamento simulado, extrato e lastro. | **Passou** |
+| Jornada local via HTTP, contrato no Hardhat local | O mesmo roteiro com o `CotaFundo` numa rede local. Sem gás, novas compras foram pausadas e o acesso sem conta continuou funcionando. Com o RPC fora do ar, o Pix pago ficou como atrasado, sem sucesso falso. | **Passou** |
+| Interface no navegador | Compra e resgate com o servidor. Servidor sem resposta, ou que responde `200` e para no meio do corpo, abre a demo simulada em ~10 s, com aviso e sem hash de transação. Corpo cortado, HTML ou resposta sem token também abrem a demo simulada. | **Passou** |
 
-Execução no commit `07a5040`, com Node.js `24.19.0`. A build da web concluiu com aviso de tamanho do pacote.
+Execução sobre o commit `5e7b4cc` com os ajustes locais de 05/12/2026, Node.js `24.19.0`, banco PGlite isolado e sem acesso ao banco ou à carteira da demo pública. A build da web concluiu com aviso de tamanho do pacote.
 
 ### Testes em Bastidores
 
@@ -133,7 +144,7 @@ Na tela **Bastidores**, cada cenário mostra o resultado e a linha do tempo. A c
 ## Escopo e viabilidade
 
 - **Pagamentos e custódia.** A demo usa valores fictícios. Uma oferta real exigiria integração com um provedor de pagamento, custódia financeira, controles operacionais e aderência às regras aplicáveis ao fundo. [CVM, Resolução 175](https://conteudo.cvm.gov.br/legislacao/resolucoes/resol175.html).
-- **Acesso à carteira.** A API guarda a chave da carteira cifrada. A passkey protege o acesso à conta. Recuperar a carteira depende dos dados e da chave de cifra do servidor.
+- **Acesso à carteira.** A API guarda a chave da carteira cifrada. A passkey protege o acesso à conta. Recuperar a carteira depende dos dados e da chave de cifra do servidor. O caminho proposto para uma carteira controlada pelo usuário, com passkey, gás patrocinado e recuperação por guardiões, está em [nível difícil e carteira](docs/nivel-dificil-e-carteira.md).
 - **Validação com o público.** A gravação e as suítes mostram o comportamento do protótipo. Um piloto com pessoas 50+ pode medir conclusão sem ajuda, tempo até o recibo e entendimento do valor e do resgate.
 
 ## Referências técnicas

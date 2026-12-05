@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, type Transparencia } from "../api";
+import { api, emModoLocal, type Transparencia } from "../api";
 import { cotasNaRede, linkContrato, REDE } from "../rede";
 import { brl, cotasTxt } from "../formato";
 import { usarRepeticao } from "../usarRepeticao";
@@ -40,6 +40,27 @@ export function Lastro({ voltar }: { voltar: () => void }) {
               <span>Consultando rede e custódia…</span>
             </div>
           )}
+        </div>
+      );
+    }
+
+    if (emModoLocal()) {
+      // demo simulada: a custódia é fictícia, comparar com o contrato real daria uma "divergência" falsa
+      return (
+        <div className="sp-card">
+          <p className="sp-kicker">Prova de lastro</p>
+          <h2>Indisponível na demo simulada</h2>
+          <Aviso tipo="atencao">
+            A prova de lastro compara as cotas do contrato com a custódia registrada no servidor. Nesta demo simulada o
+            servidor não respondeu e a custódia existe só no seu navegador, então não há o que comparar.
+          </Aviso>
+          <p style={{ marginTop: 12, fontSize: 12 }}>
+            Leitura direta da {REDE.nome}: o contrato tem hoje {cotasTxt(naRede)} emitidas por todos os testes.{" "}
+            <a href={linkContrato()} target="_blank" rel="noreferrer" style={{ color: "var(--neon-ink)", fontWeight: 600 }}>
+              Ver contrato
+            </a>
+            .
+          </p>
         </div>
       );
     }
