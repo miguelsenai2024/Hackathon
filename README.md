@@ -16,7 +16,7 @@ O Cota em 60s usa um gesto conhecido, pagar com Pix, para explicar um primeiro i
 | **Criatividade** | [Carteira em segundo plano, recibo verificável e transparência](#como-funciona) |
 | **Validação** | [Evidência na rede e tempo medido](#evidências-da-demo), [resultados dos testes](#testes) e [limites do protótipo](#escopo-e-viabilidade) |
 | **Relevância** | [Roteiro de uso](#experimente-a-demo), [arquitetura](#arquitetura) e [guia oficial do Desafio 08](https://hacklabglina.com/assets/recursos/08-guia.md) |
-| **Apresentação** | [Vídeo do pitch no YouTube](https://youtu.be/mzi2dn5prMA) · [Evidências da demo](#evidências-da-demo) |
+| **Apresentação** | [Vídeo do pitch no YouTube](https://youtu.be/mzi2dn5prMA) · [Evidências da demo](#evidências-da-demo) · [Documentação do Projeto](#Documentacao_Tecnica_HackLab_Equipe_Nexus.pdf)
 
 Cada critério vale até 20 pontos, totalizando 100 pela média dos avaliadores. O evento prevê 10 pontos extras para equipes com ao menos um integrante que registrou presença na live de abertura. [Critérios oficiais](https://hacklabglina.com/#criterios-titulo).
 
