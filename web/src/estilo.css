@@ -600,6 +600,22 @@ body {
   height: 26px;
 }
 
+.btn-guest {
+  margin-top: 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--field-line);
+  font-weight: 600;
+}
+.btn-guest:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--field);
+  border-color: #d6d9d6;
+}
+.btn-guest:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
 .input.invalid input {
   border-color: #e5484d;
   box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.14);
@@ -3681,7 +3697,7 @@ body {
 [data-tema="escuro"] .spinner-lg {
   border-top-color: var(--neon);
 }
-[data-tema="escuro"] :is(.btn-secondary, .btn-bio):hover:not(:disabled) {
+[data-tema="escuro"] :is(.btn-secondary, .btn-bio, .btn-guest):hover:not(:disabled) {
   background: #262826;
   border-color: #3a3c3a;
 }

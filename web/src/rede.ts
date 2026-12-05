@@ -92,4 +92,4 @@ export const linkContrato = () => `${REDE.explorador}/address/${REDE.contrato}`;
 
 /** Link público do recibo: abre a tela de conferência, sem login. */
 export const linkVerificacao = (txid: string, txHash: string) =>
-  `${location.origin}/app/?verificar=${encodeURIComponent(txid)}&tx=${encodeURIComponent(txHash)}`;
+  `${location.origin}/?verificar=${encodeURIComponent(txid)}&tx=${encodeURIComponent(txHash)}`;

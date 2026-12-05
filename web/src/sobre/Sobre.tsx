@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { TestesAoVivo } from "./TestesAoVivo";
 import { Tour } from "./Tour";
 
 const LINKS = {
@@ -16,7 +15,6 @@ const NAV = [
   { href: "#como-funciona", rotulo: "Como funciona" },
   { href: "#tour", rotulo: "O app" },
   { href: "#seguranca", rotulo: "Segurança" },
-  { href: "#testes", rotulo: "Testes ao vivo" },
   { href: "#transparencia", rotulo: "Transparência" },
 ];
 
@@ -97,8 +95,8 @@ function Hero() {
             <a className="btn btn-primario" href={LINKS.app}>
               Experimentar o app <Seta />
             </a>
-            <a className="btn btn-fantasma" href="#testes">
-              Rodar os testes ao vivo
+            <a className="btn btn-fantasma" href="#como-funciona">
+              Ver como funciona
             </a>
           </div>
           <dl className="hero-numeros">
@@ -293,27 +291,6 @@ function Seguranca() {
   );
 }
 
-function SecaoTestes() {
-  return (
-    <section className="secao" id="testes">
-      <div className="conteiner">
-        <div className="secao-cabeca">
-          <p className="rotulo">
-            <span className="ponto pulsando" /> Testes ao vivo
-          </p>
-          <h2>Não acredite na gente. Rode os testes.</h2>
-          <p>
-            Sete situações reais, do pagamento comum ao golpe. Em cada uma, você executa o teste em 3 etapas: gera um Pix de
-            R$ 10, simula o banco do jeito do cenário e confere o resultado. Tudo roda na API e na Base Sepolia em tempo real,
-            não é uma animação.
-          </p>
-        </div>
-        <TestesAoVivo />
-      </div>
-    </section>
-  );
-}
-
 function Transparencia() {
   return (
     <section className="secao secao-alt" id="transparencia">
@@ -479,7 +456,6 @@ function Rodape() {
         </div>
         <nav aria-label="Links">
           <a href={LINKS.app}>App</a>
-          <a href="#testes">Testes ao vivo</a>
           <a href={LINKS.lastro}>Prova de lastro</a>
           <a href={LINKS.github} target="_blank" rel="noreferrer">
             GitHub
@@ -504,7 +480,6 @@ export function Sobre() {
         <ComoFunciona />
         <SecaoTour />
         <Seguranca />
-        <SecaoTestes />
         <Transparencia />
         <Arquitetura />
         <Chamada />

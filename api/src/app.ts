@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { assinarWebhook } from "./cripto.ts";
 import { linhaDoTempo } from "./eventos.ts";
-import { pedirCodigo, verificarCodigo } from "./login.ts";
+import { entrarModoTeste, pedirCodigo, verificarCodigo } from "./login.ts";
 import {
   type Ctx,
   ErroNegocio,
@@ -84,6 +84,11 @@ export function criarApp(ctx: Ctx, urlInterna: () => string, limitador = new Lim
   // passo 2: código → token de sessão. Primeira vez cria a carteira em segundo plano.
   app.post("/login/verificar", lim("verificarLogin"), async (req, res) => {
     res.json(await verificarCodigo(ctx, req.body?.desafio_id, req.body?.codigo));
+  });
+
+  // modo de testes sem conta: entra direto com histórico pronto de cotas investidas
+  app.post("/login/demo", lim("verificarLogin"), async (_req, res) => {
+    res.json(await entrarModoTeste(ctx));
   });
 
   // login com passkey (Face ID/digital), sem e-mail

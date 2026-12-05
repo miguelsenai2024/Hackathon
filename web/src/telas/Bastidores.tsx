@@ -1,8 +1,112 @@
 import { useState } from "react";
-import { ErroApi } from "../api";
+import { api, type Cenario, type Cobranca, ErroApi, type LinhaDoTempo } from "../api";
 import { segundos } from "../formato";
 import { Aviso } from "../componentes/Aviso";
-import { CASOS, type Caso, type Resultado, rodarCaso } from "../testes";
+
+type Caso = {
+  cenario: Cenario;
+  titulo: string;
+  oQueFaz: string;
+  esperado: string;
+  emissoes: 0 | 1;
+  estadoFinal: string;
+};
+
+const CASOS: Caso[] = [
+  {
+    cenario: "normal",
+    titulo: "Pagamento comum",
+    oQueFaz: "O banco avisa uma vez que o Pix foi pago.",
+    esperado: "1 emissão de cota",
+    emissoes: 1,
+    estadoFinal: "EMISSAO_CONFIRMADA",
+  },
+  {
+    cenario: "duplicado",
+    titulo: "Aviso repetido",
+    oQueFaz: "O banco manda o mesmo aviso duas vezes.",
+    esperado: "Continua 1 emissão só",
+    emissoes: 1,
+    estadoFinal: "EMISSAO_CONFIRMADA",
+  },
+  {
+    cenario: "rajada",
+    titulo: "10 avisos ao mesmo tempo",
+    oQueFaz: "Dez avisos diferentes do mesmo Pix chegam no mesmo instante.",
+    esperado: "Continua 1 emissão só",
+    emissoes: 1,
+    estadoFinal: "EMISSAO_CONFIRMADA",
+  },
+  {
+    cenario: "assinatura_falsa",
+    titulo: "Aviso falso",
+    oQueFaz: "Alguém finge ser o banco, com uma assinatura que não é a dele.",
+    esperado: "Recusado, nenhuma cota",
+    emissoes: 0,
+    estadoFinal: "COBRANCA_CRIADA",
+  },
+  {
+    cenario: "replay",
+    titulo: "Aviso antigo reenviado",
+    oQueFaz: "Um aviso verdadeiro, mas de 10 minutos atrás, é reenviado.",
+    esperado: "Recusado, nenhuma cota",
+    emissoes: 0,
+    estadoFinal: "COBRANCA_CRIADA",
+  },
+  {
+    cenario: "valor_errado",
+    titulo: "Valor diferente",
+    oQueFaz: "A pessoa paga R$ 1,00 a menos do que o combinado.",
+    esperado: "Nenhuma cota e o dinheiro é devolvido",
+    emissoes: 0,
+    estadoFinal: "VALOR_DIVERGENTE",
+  },
+  {
+    cenario: "vencida",
+    titulo: "Pago depois do vencimento",
+    oQueFaz: "O Pix é pago depois de vencer.",
+    esperado: "Nenhuma cota e o dinheiro é devolvido",
+    emissoes: 0,
+    estadoFinal: "VENCIDA",
+  },
+];
+
+type Resultado = {
+  rodando: boolean;
+  erro?: string;
+  respostas?: string[];
+  enviados?: number;
+  cob?: Cobranca;
+  linha?: LinhaDoTempo;
+  ms?: number;
+  passou?: boolean;
+};
+
+const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function rodarCaso(caso: Caso): Promise<Resultado> {
+  const t0 = Date.now();
+  const cob = await api.criarCobranca(1000);
+  const pag = await api.pagarDemo(cob.txid, caso.cenario);
+  const contagem = new Map<string, number>();
+  for (const r of pag.respostas) {
+    const k = r.resultado ?? `HTTP ${r.http}`;
+    contagem.set(k, (contagem.get(k) ?? 0) + 1);
+  }
+  const respostas = [...contagem].map(([k, n]) => (n > 1 ? `${k} ×${n}` : k));
+  const enviados = pag.respostas.length;
+
+  let atual = cob;
+  const limite = Date.now() + (caso.emissoes ? 45_000 : 2_500);
+  while (Date.now() < limite) {
+    await esperar(600);
+    atual = await api.cobranca(cob.txid);
+    if (atual.concluida || atual.falha) break;
+  }
+  const linha = await api.linhaDoTempoCobranca(cob.txid);
+  const passou = linha.resumo.emissoes_confirmadas === caso.emissoes && atual.estado === caso.estadoFinal;
+  return { rodando: false, respostas, enviados, cob: atual, linha, ms: Date.now() - t0, passou };
+}
 
 export function Bastidores({ voltar }: { voltar: () => void }) {
   const [res, setRes] = useState<Record<string, Resultado>>({});

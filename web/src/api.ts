@@ -1,4 +1,5 @@
 // Cliente da API (pasta api/). Toda mensagem de erro já vem em português do servidor.
+import { modoTesteLocal, TOKEN_TESTE_LOCAL } from "./modoTesteLocal";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") || "http://localhost:3001";
 
@@ -22,10 +23,8 @@ function lerToken() {
   }
 }
 
-/** `persistir: false` mantém a sessão só nesta página (usado pela sessão de visitante da landing). */
-export function definirToken(t: string | null, persistir = true) {
+export function definirToken(t: string | null) {
   token = t;
-  if (!persistir) return;
   try {
     if (t) sessionStorage.setItem("sessao", t);
     else sessionStorage.removeItem("sessao");
@@ -35,6 +34,7 @@ export function definirToken(t: string | null, persistir = true) {
 }
 
 export const temSessao = () => token !== null;
+const ehTesteLocal = () => token === TOKEN_TESTE_LOCAL;
 
 /**
  * Acorda a API e o banco (plano gratuito dorme quando ninguém usa) enquanto a pessoa lê a tela inicial.
@@ -185,28 +185,65 @@ export const api = {
     chamar<{ desafio_id: string; mensagem: string; codigo_demo?: string }>("POST", "/login", { email }),
   verificarCodigo: (desafio_id: string, codigo: string) =>
     chamar<{ token: string; novo: boolean }>("POST", "/login/verificar", { desafio_id, codigo }),
+  entrarDemo: async () => {
+    try {
+      return await chamar<{ token: string; novo: boolean }>("POST", "/login/demo", {});
+    } catch (e) {
+      if (e instanceof ErroApi && (e.codigo === "SEM_CONEXAO" || e.http === 404)) {
+        return modoTesteLocal.iniciar();
+      }
+      throw e;
+    }
+  },
   opcoesLoginPasskey: () => chamar<{ desafio_id: string; opcoes: any }>("POST", "/login/passkey/opcoes", {}),
   entrarComPasskey: (desafio_id: string, resposta: unknown) =>
     chamar<{ token: string }>("POST", "/login/passkey/verificar", { desafio_id, resposta }),
-  opcoesCadastroPasskey: () => chamar<{ desafio_id: string; opcoes: any }>("POST", "/passkeys/opcoes", {}),
+  opcoesCadastroPasskey: () => {
+    if (ehTesteLocal()) {
+      return Promise.reject(
+        new ErroApi(400, "MODO_TESTE_LOCAL", "Biometria precisa do servidor ativo. No modo de testes local você entra direto sem conta."),
+      );
+    }
+    return chamar<{ desafio_id: string; opcoes: any }>("POST", "/passkeys/opcoes", {});
+  },
   cadastrarPasskey: (desafio_id: string, resposta: unknown) =>
     chamar<{ mensagem: string }>("POST", "/passkeys", { desafio_id, resposta }),
 
-  carteira: () => chamar<Carteira>("GET", "/carteira"),
-  transparencia: () => chamar<Transparencia>("GET", "/transparencia"),
+  carteira: () => (ehTesteLocal() ? Promise.resolve(modoTesteLocal.carteira()) : chamar<Carteira>("GET", "/carteira")),
+  transparencia: () =>
+    ehTesteLocal() ? Promise.resolve(modoTesteLocal.transparencia()) : chamar<Transparencia>("GET", "/transparencia"),
 
-  criarCobranca: (valor_centavos: number) => chamar<Cobranca>("POST", "/cobrancas", { valor_centavos }),
-  cobranca: (txid: string) => chamar<Cobranca>("GET", `/cobrancas/${encodeURIComponent(txid)}`),
+  criarCobranca: (valor_centavos: number) =>
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.criarCobranca(valor_centavos))
+      : chamar<Cobranca>("POST", "/cobrancas", { valor_centavos }),
+  cobranca: (txid: string) =>
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.cobranca(txid))
+      : chamar<Cobranca>("GET", `/cobrancas/${encodeURIComponent(txid)}`),
   linhaDoTempoCobranca: (txid: string) =>
-    chamar<LinhaDoTempo>("GET", `/cobrancas/${encodeURIComponent(txid)}/linha-do-tempo`),
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.linhaDoTempoCobranca(txid))
+      : chamar<LinhaDoTempo>("GET", `/cobrancas/${encodeURIComponent(txid)}/linha-do-tempo`),
   pagarDemo: (txid: string, cenario: Cenario) =>
-    chamar<{ cenario: string; respostas: { http: number; resultado: string; mensagem?: string }[] }>(
-      "POST",
-      `/demo/pix/${encodeURIComponent(txid)}/pagar`,
-      { cenario },
-    ),
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.pagarDemo(txid, cenario))
+      : chamar<{ cenario: string; respostas: { http: number; resultado: string; mensagem?: string }[] }>(
+          "POST",
+          `/demo/pix/${encodeURIComponent(txid)}/pagar`,
+          { cenario },
+        ),
 
-  pedirResgate: (cotas: number) => chamar<Resgate>("POST", "/resgates", { cotas }),
-  confirmarResgate: (id: string) => chamar<Resgate>("POST", `/resgates/${encodeURIComponent(id)}/confirmar`),
-  resgate: (id: string) => chamar<Resgate>("GET", `/resgates/${encodeURIComponent(id)}`),
+  pedirResgate: (cotas: number) =>
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.pedirResgate(cotas))
+      : chamar<Resgate>("POST", "/resgates", { cotas }),
+  confirmarResgate: (id: string) =>
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.confirmarResgate(id))
+      : chamar<Resgate>("POST", `/resgates/${encodeURIComponent(id)}/confirmar`),
+  resgate: (id: string) =>
+    ehTesteLocal()
+      ? Promise.resolve().then(() => modoTesteLocal.resgate(id))
+      : chamar<Resgate>("GET", `/resgates/${encodeURIComponent(id)}`),
 };

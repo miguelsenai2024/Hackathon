@@ -140,6 +140,15 @@ export function PainelLogin({
     });
   };
 
+  const entrarSemConta = () => {
+    jornada.iniciar();
+    tentar(async () => {
+      const r = await api.entrarDemo();
+      definirToken(r.token);
+      aoEntrarBiometria();
+    });
+  };
+
   return (
     <div className="panel login" aria-hidden={!ativo} {...(!ativo ? { inert: true } : {})}>
       <h2 style={{ "--i": 0 } as CSSProperties}>Entre na sua conta</h2>
@@ -185,37 +194,46 @@ export function PainelLogin({
         </button>
       </form>
 
+      <div className="divider" style={{ "--i": 3 } as CSSProperties}>
+        Ou continue com
+      </div>
+
       {passkey && (
-        <>
-          <div className="divider" style={{ "--i": 3 } as CSSProperties}>
-            Ou continue com
-          </div>
-          <button
-            className="btn btn-bio"
-            type="button"
-            style={{ "--i": 4 } as CSSProperties}
-            onClick={entrarComPasskey}
-            disabled={ocupado}
-          >
-            <span className="bio-icon">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
-                <path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.1 3.6 1.1 5 0" />
-              </svg>
-            </span>
-            Entrar com biometria
-          </button>
-        </>
+        <button
+          className="btn btn-bio"
+          type="button"
+          style={{ "--i": 4 } as CSSProperties}
+          onClick={entrarComPasskey}
+          disabled={ocupado}
+        >
+          <span className="bio-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+              <path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1.1 3.6 1.1 5 0" />
+            </svg>
+          </span>
+          Entrar com biometria
+        </button>
       )}
+
+      <button
+        className="btn btn-guest"
+        type="button"
+        style={{ "--i": 5 } as CSSProperties}
+        onClick={entrarSemConta}
+        disabled={ocupado}
+      >
+        Entrar sem conta
+      </button>
     </div>
   );
 }
